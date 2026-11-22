@@ -6,7 +6,7 @@
 
 - **Sürüm:** Kaynak sürümü **v0.8.3.4**; `main` #132 (`58fa018`), `v0.8.3.4-pre_release` yayında (`2efadc1`). N-039 işleri Codex'te; PR ve merge kullanıcıda. Sürüm `node scripts/set-version.cjs <sürüm>` ile değiştirilir; araç bu satırı günceller. Geçici düzen `0.milestone.düzeltme.küçük`: üçüncü bölüm sınırsız, dördüncü en fazla 9; kesin karar (B5) bekliyor.
 - **Yerel kapsamı biten:** I-08, I-12, D-01 (dar hedef), D-02, D-04, D-08 (rapor kapsamı), D-09 (tooltip), D-10, D-11, I-11.
-- **Seçildi, Codex yürütüyor (21 Kasım, N-039):** I-10 + I-09 gerçek site regresyonu, I-03 Kick (reklam görülürse I-04), I-05 kalite envanteri, D-06 gerçek parça seçimi ve Firefox test güvenilirliği. Claude incelemeyi yürütüyor. B6-C bu beş işin dışında.
+- **Seçildi (21 Kasım, N-039):** I-10 + I-09 gerçek site regresyonu, I-03 Kick (reklam görülürse I-04), I-05 kalite envanteri, D-06 gerçek parça seçimi ve Firefox test güvenilirliği. Codex yürüttü, Claude inceledi. 23 Kasım'dan beri Codex'in kullanım hakkı olmadığı için kullanıcı kararıyla Claude yürütüyor. B6-C bu beş işin dışında.
 - **I-13:** tamamlandı ve Claude incelemesinden geçti.
 - **Kapandı:** D-07; finalist seçilmeyecek, 20 tema kalıyor.
 - **Karar bekliyor:** B5 kesin sürüm kuralı.
@@ -18,6 +18,22 @@
 - **17 Kasım — v0.8.1:** kullanıcı raporundan altyazı zamanla kayma düzeltmesi ve raporda kayma değeri (aşağıda).
 - **17 Kasım — v0.8.2:** büyük kayma için kaymayı elle yazma ve "Şu an bu satır" (aşağıda).
 - **19 Kasım — v0.8.3:** kullanıcı uzaktayken Claude'un seçtiği beş hedef (aşağıda): D-06 ses ve altyazı parçaları, araç çubuğunun kaydırma çubuğu kayması, Firefox `hud-continuity` incelemesi, beceri onayları (kullanıcı onayı bekliyor).
+
+## N-039 · 5. Firefox `hud-continuity` kök nedeni ve sürücü çıktısı — 23 Kasım 2026
+
+Kullanıcı: Codex'te kullanım hakkı yok, Claude devam etsin. Claude incelemesindeki C1, C2 ve 5. işin açık kısmı. Ürün kodu değişmedi; sürüm v0.8.3.4.
+
+- **Kök neden (doğrulandı):** Windows'ta başka pencerelerin altında kalan görünür Firefox test penceresi `document.hidden` bildirir. Motorun 750 ms'lik izleme döngüsü (`startQualityWatch`) gizli sayfada `updateRealtimeResolutionBadge` → `resumeFrameSearchAfterVideoLoss` adımını atlar. Üst sayfanın videosu kalkıp yerine iframe geldiğinde üst panel iframe'i hiç aramaz. Panel yerel `GenericAdapter (Tier 3)` kipinde kalır, ses komutu yeni videoya ulaşmaz.
+- **Kanıt:**
+  - Ölçüm aracı ekranı 7 s kaplayan en üstte bir pencere açtı. Firefox varsayılanıyla görünür test penceresinin durumu `hhhhhhhvvvvvvvvvvvvvhhhhhhhhhh` (h gizli, v görünür) çıktı; pencere açılışta kullanıcının pencerelerinin arkasında kalıyordu. Örtülme izlemesi kapalıyken 30/30 görünür.
+  - Yalnız "spa: top video becomes iframe" adımında sayfa zorla gizli gösterilince başsız Firefox'ta 23 Kasım düşüşünün aynısı üretildi (`GenericAdapter (Tier 3)`, `control: false`); geçici değişiklik geri alındı.
+  - Edge düşmüyor, çünkü Playwright Chromium'u `--disable-backgrounding-occluded-windows` ile başlatır. Başsız Firefox da düşmüyor.
+- **Düzeltme (test):** `resource-driver.cjs` Firefox profiline `widget.windows.window_occlusion_tracking.enabled=false` yazar (`occlusionTracking: true` ile Firefox varsayılanı). `hud-continuity` her sayfa içi geçiş adımında `visibility` kaydeder.
+- **Ürün:** Değişiklik gerekmiyor. Kullanıcı sekmeye döndüğünde döngü yeniden çalışır ve iframe aranır.
+- **C1 — çürütüldü:** Codex'in eklediği `child.stdout.resume()` takılmanın nedeni değil. Firefox test başına stdout'a yalnız 1–3,5 KB yazıyor (`ui-smoke` 1151 B, `toolbar` 3458 B, `hud-continuity` 1078 B). Kanal tamponu dolmuyor. Önlem olarak kaldı. 21 Kasım'daki `session.subscribe` takılmasının nedeni hâlâ açık; aynı dönemde açık bir kullanıcı Firefox oturumu vardı, ilişkisi doğrulanmadı.
+- **C2 — düzeltildi:** Sürücü stderr'i uç nokta bulunana kadar biriktiriyor; sonrasında okumaya devam ediyor ama saklamıyor.
+- **Yan gözlem:** Firefox stdout'unda `NS_ERROR_ILLEGAL_VALUE [nsIDOMWindowUtils.addSheet]` görülüyor. Araç çubuğu düğmesi `background.js`'te `insertCSS` ile `injected.css`'i yeniden ekliyor; manifest aynı stili zaten eklediği için Firefox ikinci eklemeyi reddedip kaydediyor. Kodda öngörülmüş (`.catch`), görünür etkisi yok.
+- **Kontroller:** `npm run check` 314/314. Firefox: `hud-continuity` görünür 3/3, başsız 1/1; `toolbar`, `media-tracks`, `startup`, `dialog-keyboard`, `tooltip`, `subtitle`, `report`, `ui-smoke` geniş/dar, `firefox-integration` geçti. Edge `hud-continuity` geçti.
 
 ## N-039 · 1. I-10 / I-09 gerçek site regresyonu — 21 Kasım 2026
 

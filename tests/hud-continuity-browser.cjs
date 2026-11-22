@@ -79,7 +79,9 @@ async function main(){
       await swap(page);
       const timeline=await watch(page,5000);
       const after=shown(await scan(page))[0]||null;
-      results[name]={draggedPlace:place(dragged),afterPlace:place(after),timeline,after:clean(after),control:after?await controlCheck(page,45):false};
+      // The engine's media watch pauses on a hidden page; a hidden test page here explains a missed handover.
+      const visibility=await driver.evaluate(page,()=>document.visibilityState);
+      results[name]={draggedPlace:place(dragged),afterPlace:place(after),timeline,after:clean(after),visibility,control:after?await controlCheck(page,45):false};
     };
     await route('spa: iframe replaced by new iframe','iframe',page=>driver.evaluate(page,()=>{stage.replaceChildren();route('next');setTimeout(()=>addFrame(),800);}));
     await route('spa: same iframe navigates','iframe',page=>driver.evaluate(page,()=>{route('next');stage.firstElementChild.src=stage.firstElementChild.src.split('?')[0]+'?next=1';}));

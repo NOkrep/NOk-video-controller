@@ -85,11 +85,16 @@ async function createDriver(engine,executablePath,packages,options={}){
     'user_pref("browser.shell.checkDefaultBrowser",false);','user_pref("browser.startup.homepage_override.mstone","ignore");',
     'user_pref("browser.startup.page",0);','user_pref("browser.newtabpage.enabled",false);',
     'user_pref("datareporting.policy.dataSubmissionEnabled",false);',...(process.argv.includes('--os-reduced-motion=true')?['user_pref("ui.prefersReducedMotion",1);']:[]),'user_pref("toolkit.telemetry.enabled",false);',
-    'user_pref("extensions.update.enabled",false);'].join('\n'));
+    'user_pref("extensions.update.enabled",false);',
+    // A visible test window covered by other windows is reported as hidden on Windows, and the engine's 750 ms watch
+    // pauses while hidden. Playwright launches Chromium with --disable-backgrounding-occluded-windows; this is the match.
+    `user_pref("widget.windows.window_occlusion_tracking.enabled",${options.occlusionTracking===true});`].join('\n'));
   // Mozilla's documented switch is process-local; only this isolated test gets it.
   const size=options.viewport?['--width',String(options.viewport.width),'--height',String(options.viewport.height)]:[];
   const child=spawn(executablePath,[...(!options.visible?['--headless']:[]),'--no-remote','--new-instance','--profile',profile,'--remote-debugging-port','0',...size,'about:blank'],
     {windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,...(options.memoryControls||options.toolbarControls?{MOZ_REMOTE_ALLOW_SYSTEM_ACCESS:'1'}:{})}});
+  // Both pipes are drained for the whole run. Measured 23 Nov: Firefox writes only 1–3.5 KB to stdout per test,
+  // so pipe back-pressure did not cause the 21 Nov session.subscribe hang; draining stays as a guard.
   child.stdout.resume();
   const requests=new Map();let socket,id=0,diagnostics;
   const send=(method,params={})=>new Promise((resolve,reject)=>{
@@ -103,7 +108,9 @@ async function createDriver(engine,executablePath,packages,options={}){
   try{
     const endpoint=await new Promise((resolve,reject)=>{let output='';const timer=setTimeout(()=>reject(Error('Firefox startup timeout: '+output.slice(-1000))),60000);
       child.once('error',error=>{clearTimeout(timer);reject(error);});child.once('exit',code=>{clearTimeout(timer);reject(Error('Firefox startup exit: '+code));});
-      child.stderr.on('data',chunk=>{output+=chunk;const match=output.match(/WebDriver BiDi listening on (ws:\/\/127\.0\.0\.1:\d+)/);if(match){clearTimeout(timer);resolve(match[1]+'/session');}});
+      // Keep only startup output; after the endpoint is known stderr is still drained but no longer stored.
+      let found=false;
+      child.stderr.on('data',chunk=>{if(found)return;output+=chunk;const match=output.match(/WebDriver BiDi listening on (ws:\/\/127\.0\.0\.1:\d+)/);if(match){found=true;output='';clearTimeout(timer);resolve(match[1]+'/session');}});
     });
     socket=new WebSocket(endpoint);
     diagnostics=watchFirefoxBiDi(child,socket,requests,options.bidiTiming);

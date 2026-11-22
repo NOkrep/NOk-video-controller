@@ -82,7 +82,9 @@ node tests/media-tracks-browser.cjs --engine=firefox --shaka
 node tests/media-tracks-browser.cjs --engine=chromium --shaka
 ```
 
-`hud-continuity-browser.cjs` görünür pencerede çalışır; Edge orada klasik (15 px) kaydırma çubuğu gösterebilir. Boşluklar görünür sayfa kenarından ölçülür ve araç çubuğu ile açılır kutuların kaydırma çubuğunun üstüne taşmadığı da sınanır. Toplu koşularda çıktıyı dosyaya kaydedin: düşüşte test bütün ölçümleri yazdırır.
+`hud-continuity-browser.cjs` görünür pencerede çalışır; Edge orada klasik (15 px) kaydırma çubuğu gösterebilir. Boşluklar görünür sayfa kenarından ölçülür ve araç çubuğu ile açılır kutuların kaydırma çubuğunun üstüne taşmadığı da sınanır. Toplu koşularda çıktıyı dosyaya kaydedin: düşüşte test bütün ölçümleri yazdırır. Her sayfa içi geçiş adımı sayfanın `visibility` durumunu da yazar.
+
+**Görünür Firefox penceresi ve örtülme (23 Kasım 2026):** Windows'ta başka pencerelerin altında kalan Firefox penceresi `document.hidden` olarak bildirilir. Motorun 750 ms'lik izleme döngüsü gizli sayfada video kaybını denetlemez; bu yüzden `hud-continuity`'nin sayfa içi geçiş adımları ara sıra düşüyordu. Ortak sürücü (`resource-driver.cjs`) Firefox test profilinde `widget.windows.window_occlusion_tracking.enabled=false` ayarlar. Bu, Playwright'ın Chromium'a verdiği `--disable-backgrounding-occluded-windows` bayrağının karşılığıdır. Firefox'un varsayılan davranışı gerekirse `createDriver(..., {occlusionTracking: true})` ile açılır.
 
 `subtitle-browser.cjs`, Altyazı sekmesindeki açıklamayı üst sayfada ve ayrı kökenli iframe'de sınar: boş aralık ve sıradaki satır, dil, duran ve duraklatılmış video ayrımı, gizli, dosya sonu, satır görünürken sessizlik, satır metninin açıklamaya girmemesi. Panel kapalıyken video öğesi değişince altyazının yeni videoyu izlemesini ve video kalkınca satırın kalmamasını da sınar. Sentetik akış ve dosya kullanır; gerçek site görsel kontrolü değildir.
 
