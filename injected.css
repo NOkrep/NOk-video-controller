@@ -1,5 +1,5 @@
 /**
- * injected.css - FilmDeck by NOk v0.8.3.4
+ * injected.css - FilmDeck by NOk v0.8.4
  * Gezdirilebilir (Draggable), Mıknatıslı Kenar Hizalamalı, Tam Ekran Uyumlu & 2-Kademeli Akıllı Saydam HUD
  * Geliştirici: NOkrep
  */
@@ -161,7 +161,7 @@
   justify-content: space-between !important;
   padding-bottom: 8px !important;
   margin-bottom: 10px !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--pvc-text) 10%, transparent) !important;
   cursor: grab !important;
 }
 
@@ -266,7 +266,7 @@
 }
 
 .pvc-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.1) !important;
+  background: color-mix(in srgb, var(--pvc-text) 10%, transparent) !important;
   color: var(--pvc-text, #edf2f3) !important;
 }
 
@@ -367,8 +367,8 @@
 .pvc-audio-mode-btn {
   display: inline-flex !important;
   align-items: center !important;
-  background: rgba(255, 255, 255, 0.06) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: color-mix(in srgb, var(--pvc-text) 6%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--pvc-text) 18%, transparent) !important;
   color: var(--pvc-muted, #a2b6c0) !important;
   font-size: 10px !important;
   font-weight: 700 !important;
@@ -550,8 +550,8 @@
 .pvc-quality-chip-btn {
   flex: 0 1 auto !important;
   min-width: 0 !important;
-  background: rgba(255, 255, 255, 0.07) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: color-mix(in srgb, var(--pvc-text) 7%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--pvc-text) 18%, transparent) !important;
   color: var(--pvc-muted, #a2b6c0) !important;
   font-size: 10.5px !important;
   font-weight: 700 !important;
@@ -608,7 +608,7 @@
   flex-basis: 100% !important;
   font-size: 11px !important;
   line-height: 1.4 !important;
-  color: #94a3b8 !important;
+  color: var(--pvc-muted, #a2b6c0) !important;
   margin-bottom: 4px !important;
 }
 
@@ -621,7 +621,9 @@
 
 #pvc-controller-popup .pvc-quality-chip-btn.pvc-requested { border-style: dashed !important; border-color: var(--pvc-warning) !important; }
 #pvc-controller-popup .pvc-video-target-row { display: grid !important; gap: 4px !important; margin-bottom: 8px !important; color: var(--pvc-muted) !important; font: 11px/1.5 system-ui !important; }
-#pvc-controller-popup #pvc-video-target { min-width: 0 !important; width: 100% !important; min-height: 30px !important; background: var(--pvc-surface) !important; color: var(--pvc-text) !important; border: 1px solid var(--pvc-border) !important; border-radius: 6px !important; }
+/* The track rows are hidden while the video offers no tracks; the row's own display rule must not undo that. */
+#pvc-controller-popup .pvc-video-target-row[hidden] { display: none !important; }
+#pvc-controller-popup :is(#pvc-video-target, #pvc-audio-tracks-select, #pvc-sub-tracks-select) { min-width: 0 !important; width: 100% !important; min-height: 30px !important; background: var(--pvc-surface) !important; color: var(--pvc-text) !important; border: 1px solid var(--pvc-border) !important; border-radius: 6px !important; }
 
 /* 6. Footer & Ping / İzinler / Hata Butonları */
 .pvc-menu-footer {
@@ -629,7 +631,7 @@
   grid-template-columns: 1fr 1fr 1.1fr !important;
   gap: 4px !important;
   padding-top: 10px !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-top: 1px solid color-mix(in srgb, var(--pvc-text) 10%, transparent) !important;
 }
 
 .pvc-footer-btn {
@@ -734,7 +736,7 @@
 }
 
 .pvc-perm-card {
-  background: rgba(255, 255, 255, 0.04) !important;
+  background: color-mix(in srgb, var(--pvc-text) 4%, transparent) !important;
   border: 1px solid color-mix(in srgb, var(--pvc-accent) 20%, transparent) !important;
   border-radius: 8px !important;
   padding: 10px 12px !important;

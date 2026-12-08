@@ -75,6 +75,23 @@ test('English catalogue preserves placeholders and translates dynamic feedback w
   assert.equal(h.run('uiText("🔊 Ses: %100 (🛡️ DRM: Yerel %100 Limiti)")'), '🔊 Volume: 100% (🛡️ DRM: native 100% limit)');
 });
 
+test('panel percent values follow the language: %100 in Turkish, 100% in English, in both layouts', () => {
+  const h = harness();
+  for (const [source, english] of [['%100', '100%'], ['%0', '0%'], ['%300', '300%'], ['%100 (S)', '100% (S)'], ['%82', '82%']]) {
+    assert.equal(h.run(`uiText(${JSON.stringify(source)})`), english);
+    assert.equal(h.run(`uiPercent(${JSON.stringify(english.match(/\d+/)[0])})`), `${english.match(/\d+/)[0]}%`);
+  }
+  assert.equal(h.run('uiText("%abc")'), '%abc', 'only numbers move');
+  h.run('setUiLanguage("tr", false)');
+  assert.equal(h.run('uiText("%100")'), '%100'); assert.equal(h.run('uiPercent(105)'), '%105');
+  // Panel markup keeps the Turkish source form; English is produced by localization only.
+  const markup = source.slice(source.indexOf('function toolbarMarkup()'), source.indexOf('  function toolbarPopoverAnchor'))
+    + source.slice(source.indexOf('  function buildPvcPopup()'), source.indexOf('    // Local brand images keep a text fallback'));
+  // Values that skip localization are written by uiPercent on every sync; their first placeholder does not count.
+  const localized = (markup.match(/<[^<>]*>\d+%</g) || []).filter(tag => !tag.includes('data-pvc-i18n-skip'));
+  assert.deepEqual(localized, [], 'no English-form percent text in localized panel markup');
+});
+
 test('changing language preserves live inputs, node identity, diagnostic JSON and subtitles', () => {
   const label = new Element('SPAN', { title: 'Oynatma hızı' }, [text('Kalite')]);
   const select = new Element('SELECT'); select.value = 'quality';

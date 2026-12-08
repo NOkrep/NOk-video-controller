@@ -4,7 +4,7 @@
 
 5 Kasım 2026. Ayrıntılı envanter PROJECT_HANDOFF.md §6-8, aşağıdakiler en yeni kayıtlardır. Daha eski kayıtlar değişmeden [WORK_HISTORY.md](../history/WORK_HISTORY.md) içindedir.
 
-- **Sürüm:** Kaynak sürümü **v0.8.3.4**; `main` #132 (`58fa018`), `v0.8.3.4-pre_release` yayında (`2efadc1`). N-039 işleri Codex'te; PR ve merge kullanıcıda. Sürüm `node scripts/set-version.cjs <sürüm>` ile değiştirilir; araç bu satırı günceller. Geçici düzen `0.milestone.düzeltme.küçük`: üçüncü bölüm sınırsız, dördüncü en fazla 9; kesin karar (B5) bekliyor.
+- **Sürüm:** Kaynak sürümü **v0.8.4**; `main` #132 (`58fa018`), `v0.8.3.4-pre_release` yayında (`2efadc1`). N-039 işleri Codex'te; PR ve merge kullanıcıda. Sürüm `node scripts/set-version.cjs <sürüm>` ile değiştirilir; araç bu satırı günceller. Geçici düzen `0.milestone.düzeltme.küçük`: üçüncü bölüm sınırsız, dördüncü en fazla 9; kesin karar (B5) bekliyor.
 - **Yerel kapsamı biten:** I-08, I-12, D-01 (dar hedef), D-02, D-04, D-08 (rapor kapsamı), D-09 (tooltip), D-10, D-11, I-11.
 - **Seçildi (21 Kasım, N-039):** I-10 + I-09 gerçek site regresyonu, I-03 Kick (reklam görülürse I-04), I-05 kalite envanteri, D-06 gerçek parça seçimi ve Firefox test güvenilirliği. Codex yürüttü, Claude inceledi. 23 Kasım'dan beri Codex'in kullanım hakkı olmadığı için kullanıcı kararıyla Claude yürütüyor. B6-C bu beş işin dışında.
 - **I-13:** tamamlandı ve Claude incelemesinden geçti.
@@ -18,6 +18,23 @@
 - **17 Kasım — v0.8.1:** kullanıcı raporundan altyazı zamanla kayma düzeltmesi ve raporda kayma değeri (aşağıda).
 - **17 Kasım — v0.8.2:** büyük kayma için kaymayı elle yazma ve "Şu an bu satır" (aşağıda).
 - **19 Kasım — v0.8.3:** kullanıcı uzaktayken Claude'un seçtiği beş hedef (aşağıda): D-06 ses ve altyazı parçaları, araç çubuğunun kaydırma çubuğu kayması, Firefox `hud-continuity` incelemesi, beceri onayları (kullanıcı onayı bekliyor).
+- **9 Aralık — v0.8.4:** iki düzenin tasarım denetiminde bulunan dört görünür hata düzeltildi (aşağıda). Ortak tasarım dilini birleştirme işi (denetimin 2. ve 3. bölümü) kullanıcı kararı bekliyor.
+
+## İki düzen tasarım denetimi ve dört hata — 9 Aralık 2026
+
+Kullanıcı: iki düzende düğme, giriş, kaydırıcı gibi bütün yapıların tasarımı ortak mı; tekil olanlar ve doğru biçim. Ardından: "Önce 4 hatayı düzelt".
+
+- **Denetim (kanıt):** Kurulu eklenti başsız Edge'de açıldı; iki düzenin bütün denetimlerinin hesaplanan stili (yükseklik, köşe, dolgu, renk, gölge) ölçüldü, koyu ve açık temada ekran görüntüsü alındı. Sonuç: araç çubuğu tek tasarım dili (B3) kullanıyor. Kolay okunur panelde üç dönem karışık (sabit beyaz-saydam renkler, Uiverse kabartmalı düğmeler, tema renkli parçalar). Ortak olanlar: tema renkleri, odak halkası, `pvc-sub-input`, altyazı satır listesi, notlar. Ayrıntılı tablo ve örnek tasarımlar sohbet kaydında. Bekleyen birleştirme önerisi: seçili durum, seçenek düğmesi, küçük eylem düğmesi, anahtar, açılır liste (`.pvc-select`), rozet, uyarı düğmeleri, kalite çipi, alt bilgi düğmeleri, dil listesi.
+- **Hata 1:** Ses ve altyazı parçası satırları, video parça sunmuyorken Kolay okunur panelde boş liste olarak görünüyordu. `.pvc-video-target-row { display: grid !important }` `hidden` özniteliğini eziyordu (ölçüm: `hidden=true`, `display=grid`, 39,5 px). `[hidden]` kuralı eklendi; iki parça listesi `#pvc-video-target` ile aynı stili aldı (önceden tarayıcının gri listesiydi).
+- **Hata 2:** Açık temalarda Mono, Değiştir, Teşhis Raporu, kalite çipi ve adaptör seçeneklerinin zemini ve çerçevesi, ayrıca başlık ve alt bilgi çizgileri ve simge düğmelerinin üzerine gelme zemini görünmüyordu: sabit `rgba(255,255,255,…)`. Bunlar `color-mix(in srgb, var(--pvc-text) N%, transparent)` oldu. Kalite notunun sabit `#94a3b8` rengi `--pvc-muted` oldu. `pvc-raised-button` ile ezilen ölü kurallara dokunulmadı.
+- **Hata 3:** "Kalite kontrolü bulunamadı" yazısı sınıfsızdı ve 16 px çiziliyordu. Yanındaki notlarla aynı sınıfı aldı.
+- **Hata 4:** Yüzdeler dilden bağımsızdı: panel İngilizcede "%100", araç çubuğu Türkçede "100%" gösteriyordu. Kaynak metin Türkçe biçimde (`%100`) yazılır; `uiText` İngilizcede baştaki `%sayı`yı `sayı%` yapar; yerelleştirilmeyen değerler `uiPercent` ile yazılır. Araç çubuğu ses değerini rozetten okurken `%` işaretini atar.
+- **Testler:** `localization.test.cjs` yüzde biçimini ve panel kaynağında İngilizce biçimli yüzde kalmadığını denetler. `media-tracks-browser.cjs` Kolay okunur panelde parça yokken ses satırının `display: none` olduğunu denetler. Düzeltme öncesi ölçüm aynı satırı `grid` buldu.
+- **Kontroller:** `npm run check` 315/315. Kurulu eklentiyle Edge 152: `media-tracks` (yeni denetim dahil), `toolbar`, `hud-state`, `volume-mirror` geçti. Firefox 161.0.1: `toolbar`, `hud-state`, `volume-mirror` geçti. Düzeltme sonrası aynı ölçüm: iki parça satırı `display: none`, açık temada Mono ve Değiştir görünür, İngilizce yüzdeler "0%".
+- **Açık — Firefox `media-tracks` (bu işten önce de vardı):** 59. satırda "the volume popover shows the audio tracks" zaman aşımı. Hls.js iki ses parçasını bildiriyor (54. satır geçiyor), ama araç çubuğunun ses parçası kartı açılmıyor. Değişiklikler geri alınıp (`git stash`) aynı test çalıştırıldığında da aynı hata alındı; 23 Kasım'da Firefox 160.0.1 ile geçiyordu.
+  - **Denenen ve neden olmadı:** Yalnız tekrar çalıştırma. İki kez de aynı yerde düştü, yani rastlantısal değil.
+  - **Açık varsayım:** Firefox 161 güncellemesi Hls.js parçalarının sayfa motoruna ulaşma yolunu (`currentMediaTracks`) etkiliyor. Dayanak: kod değişmeden test sonucu değişti, Edge'de aynı test geçiyor. Doğrulanmadı.
+  - **Sıradaki ilk adım:** `node tests/media-tracks-browser.cjs --engine=firefox` testinde 59. satırdan önce sayfada `currentMediaTracks()` çıktısını ve `#pvc-tb-audiotracks-list` içeriğini yazdırmak.
 
 ## N-039 · 5. Firefox `hud-continuity` kök nedeni ve sürücü çıktısı — 23 Kasım 2026
 

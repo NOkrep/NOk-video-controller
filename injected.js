@@ -1,5 +1,5 @@
 /**
- * injected.js - FilmDeck by NOk v0.8.3.4 (Main World Engine)
+ * injected.js - FilmDeck by NOk v0.8.4 (Main World Engine)
  * Geliştirici: NOkrep
  * Repo: https://github.com/NOkrep/NOk-video-controller
  * 
@@ -17,7 +17,7 @@
  */
 
 (() => {
-  const EXTENSION_VERSION = '0.8.3.4';
+  const EXTENSION_VERSION = '0.8.4';
   const NOK_LOGO_URL = document.currentScript?.dataset?.logoUrl || window.__NOK_VIDEO_CONTROLLER_ASSETS__?.logoUrl || '';
   const FILMDECK_LOGO_URL = document.currentScript?.dataset?.productLogoUrl || window.__NOK_VIDEO_CONTROLLER_ASSETS__?.productLogoUrl || '';
   delete window.__NOK_VIDEO_CONTROLLER_ASSETS__;
@@ -550,11 +550,15 @@
     }).join('');
     return { expression: new RegExp(`^${escaped}$`), value, indexes };
   });
+  // Percent values are written in the Turkish form (%100); English puts the sign after the number (100%).
+  const UI_PERCENT = /^%(-?\d+(?:\.\d+)?)(?=\s|$)/;
+  function uiPercent(value) { return uiLanguage === 'tr' ? `%${value}` : `${value}%`; }
   function uiText(message) {
     const original = String(message);
     if (uiLanguage === 'tr') return original;
     const normalized = normalizeUiMessage(original);
     let translated = Object.hasOwn(UI_MESSAGES, normalized) ? UI_MESSAGES[normalized] : null;
+    if (translated === null && UI_PERCENT.test(normalized)) translated = normalized.replace(UI_PERCENT, '$1%');
     if (translated === null) {
       for (const pattern of uiPatterns) {
         const match = original.trim().match(pattern.expression);
@@ -1107,8 +1111,8 @@
         group.setAttribute('aria-labelledby', caption.id);
         for (const scale of TEXT_SCALES) {
           const button = document.createElement('button'); button.type = 'button'; button.className = 'pvc-chip-btn pvc-scale-btn';
-          button.setAttribute('data-pvc-scale', String(scale)); button.setAttribute('role', 'radio'); button.setAttribute('data-pvc-i18n-skip', '');
-          button.textContent = `${scale}%`;
+          button.setAttribute('data-pvc-scale', String(scale)); button.setAttribute('role', 'radio');
+          setUiText(button, `%${scale}`);
           button.addEventListener('click', e => {
             e.stopPropagation(); if (button.disabled) return;
             hudAccessibility.textScale = scale; refreshUiAccessibility(popup); syncHudPreferences();
@@ -1622,7 +1626,7 @@
     lastObservedResolution = state.hasVideo ? `${state.width}x${state.height} (${state.height}p)` : '—';
     text('pvc-realtime-res-badge', `Gerçek: ${lastObservedResolution}`); text('pvc-mini-res-val', `${state.height || '—'}p`);
     text('pvc-hdr-speed-badge', `${state.requestedRate}x`); text('pvc-mini-speed-val', `${state.rate}x`);
-    text('pvc-hdr-volume-badge', `${state.requestedVolume}%`); text('pvc-mini-vol-val', `${state.volume}% (${state.audioMode === 'mono' ? 'M' : 'S'})`);
+    text('pvc-hdr-volume-badge', `%${state.requestedVolume}`); text('pvc-mini-vol-val', `%${state.volume} (${state.audioMode === 'mono' ? 'M' : 'S'})`);
     text('pvc-hdr-audio-badge', state.audioMode.toUpperCase()); text('pvc-active-adapter-badge', state.adapter);
     setUiTipStop(document.getElementById('pvc-active-adapter-badge'), adapterTip(state.adapter));
     updatePipButtonsState(state.pipActive);
@@ -1716,7 +1720,7 @@
     const volume = document.getElementById('pvc-volume-slider');
     if (volume) { volume.value = String(currentAudioVolumePercent); updateVolumeSliderVisualGain(volume, currentAudioVolumePercent); }
     setUiText(document.getElementById('pvc-hdr-speed-badge'), `${targetEnforcedPlaybackRate}x`);
-    setUiText(document.getElementById('pvc-hdr-volume-badge'), `${currentAudioVolumePercent}%`);
+    setUiText(document.getElementById('pvc-hdr-volume-badge'), `%${currentAudioVolumePercent}`);
     syncAudioModeUi(currentAudioMode); setHudCollapsed(hudCollapsed);
     const toggle = document.getElementById('pvc-sub-toggle-btn');
     setUiText(toggle, subtitleOverlayEnabled ? 'Altyazı: Açık' : 'Altyazı: Gizli', subtitleOverlayEnabled ? 'eye' : 'eyeOff'); toggle?.classList.toggle('pvc-active', subtitleOverlayEnabled);
@@ -4059,7 +4063,7 @@
     const shortRes = (video && video.videoHeight > 0) ? `${video.videoHeight}p` : '---';
     if (miniRes) setUiText(miniRes, `${shortRes}`);
     if (miniSpeed) setUiText(miniSpeed, `${targetEnforcedPlaybackRate}x`);
-    if (miniVol) setUiText(miniVol, `${currentAudioVolumePercent}% (${currentAudioMode === 'mono' ? 'M' : 'S'})`);
+    if (miniVol) setUiText(miniVol, `%${currentAudioVolumePercent} (${currentAudioMode === 'mono' ? 'M' : 'S'})`);
     if (miniAdapter) {
       setUiText(miniAdapter, currentActiveAdapterName.replace('Adapter', ''));
       const miniDrm = document.getElementById('pvc-mini-drm-icon'); if (miniDrm) miniDrm.style.display = activeDrmState.isDrm ? 'inline-flex' : 'none';
@@ -4460,7 +4464,7 @@
     const input = document.getElementById(`pvc-sub-${key}`);
     if (input) input.value = String(value);
     const output = document.getElementById(`pvc-sub-${key}-value`);
-    if (output) setUiText(output, key === 'fontSize' ? `${value}px` : `${value}%`);
+    if (output) setUiText(output, key === 'fontSize' ? `${value}px` : `%${value}`);
     const { video } = findVideoAndPlayer();
     if (video) {
       if (key === 'bottom' && video.__nokSubtitleTrack?.cues) {
@@ -4474,7 +4478,7 @@
     for (const [key, value] of Object.entries(subtitleAppearance)) {
       const input = document.getElementById(`pvc-sub-${key}`); if (input && document.activeElement !== input) input.value = String(value);
       const output = document.getElementById(`pvc-sub-${key}-value`);
-      if (output) setUiText(output, key === 'fontSize' ? `${value}px` : `${value}%`);
+      if (output) setUiText(output, key === 'fontSize' ? `${value}px` : `%${value}`);
     }
   }
   // END SUBTITLE APPEARANCE
@@ -5165,7 +5169,7 @@
       updateVolumeSliderVisualGain(slider, percent);
     }
     if (hdrBadge) {
-      setUiText(hdrBadge, `${percent}%`);
+      setUiText(hdrBadge, `%${percent}`);
       hdrBadge.style.color = percent > 200 ? 'var(--pvc-danger, #f43f5e)' : (percent > 100 ? 'var(--pvc-warning, #fbbf24)' : 'var(--pvc-accent-ink, #92bfd5)');
     }
     updateCollapsedSummaryBar();
@@ -5514,7 +5518,7 @@
       setUiText(note, 'Farklı kalite etiketleri aynı oynatma listesine bağlı. Gerçek görüntü kalitesi etiketlerden farklı olabilir.'); container.appendChild(note);
     }
     if (qualities.length === 0) {
-      const message = document.createElement('span');
+      const message = document.createElement('span'); message.className = 'pvc-quality-inventory-note';
       setUiText(message, 'Bu oynatıcıda kullanılabilir kalite kontrolü bulunamadı.');
       container.appendChild(message);
     }
@@ -6126,7 +6130,7 @@
     ].map(opt => {
       const isSelected = (!userForcedAdapterName && opt.name === '') || (userForcedAdapterName === opt.name);
       return `
-        <button type="button" class="pvc-adapter-option ${isSelected ? 'pvc-adapter-selected' : ''}" data-adapter="${opt.name}" aria-pressed="${isSelected}" style="display: block; width: 100%; box-sizing: border-box; text-align: left; font: inherit; color: inherit; padding: 10px 12px; background: ${isSelected ? 'color-mix(in srgb, var(--pvc-accent) 15%, transparent)' : 'rgba(255, 255, 255, 0.03)'}; border: 1px solid ${isSelected ? 'var(--pvc-accent-ink, #92bfd5)' : 'rgba(255, 255, 255, 0.1)'}; border-radius: 8px; margin-bottom: 8px; cursor: pointer;">
+        <button type="button" class="pvc-adapter-option ${isSelected ? 'pvc-adapter-selected' : ''}" data-adapter="${opt.name}" aria-pressed="${isSelected}" style="display: block; width: 100%; box-sizing: border-box; text-align: left; font: inherit; color: inherit; padding: 10px 12px; background: ${isSelected ? 'color-mix(in srgb, var(--pvc-accent) 15%, transparent)' : 'color-mix(in srgb, var(--pvc-text) 3%, transparent)'}; border: 1px solid ${isSelected ? 'var(--pvc-accent-ink, #92bfd5)' : 'color-mix(in srgb, var(--pvc-text) 14%, transparent)'}; border-radius: 8px; margin-bottom: 8px; cursor: pointer;">
           <span style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
             <span style="font-weight: 700; font-size: 13px; color: ${isSelected ? 'var(--pvc-accent-ink, #92bfd5)' : 'var(--pvc-text, #edf2f3)'};">${opt.label}</span>
             <span class="pvc-val-badge" style="font-size: 10px;">${opt.tier}</span>
@@ -6553,8 +6557,8 @@
       <div id="pvc-tb-pop-volume" class="pvc-tb-popover" aria-label="Ses ve kanallar" hidden>
         <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Ses ve kanallar</span>
             <span class="pvc-tb-channel"><span id="pvc-tb-channel-val" class="pvc-tb-channel-name">Stereo</span><button type="button" id="pvc-tb-channel" class="pvc-tb-channel-switch" role="switch" aria-checked="false" aria-label="Mono"><span class="pvc-tb-channel-knob"></span><span class="pvc-tb-channel-icon pvc-tb-channel-stereo">${uiIcon('headphones')}</span><span class="pvc-tb-channel-icon pvc-tb-channel-mono">${uiIcon('monoSource')}</span></button></span></div>
-          <div class="pvc-tb-range"><span>0%</span><input type="range" id="pvc-tb-volume-slider" class="pvc-range-slider" min="0" max="300" step="5" value="100" aria-label="Ses" /><span>300%</span></div>
-          <div class="pvc-tb-opts">${opts('vol', [0, 100, 200, 300], value => `${value}%`)}</div></div>
+          <div class="pvc-tb-range"><span>%0</span><input type="range" id="pvc-tb-volume-slider" class="pvc-range-slider" min="0" max="300" step="5" value="100" aria-label="Ses" /><span>%300</span></div>
+          <div class="pvc-tb-opts">${opts('vol', [0, 100, 200, 300], value => `%${value}`)}</div></div>
         <div id="pvc-tb-audiotracks-card" class="pvc-tb-card" hidden><div class="pvc-tb-card-head"><span>Ses parçası</span></div>
           <div id="pvc-tb-audiotracks-list" class="pvc-tb-list" role="listbox" aria-label="Ses parçası"></div></div>
       </div>
@@ -6877,10 +6881,10 @@
     const pressed = (node, on) => { if (!node) return; node.classList.toggle('pvc-tb-on', on); node.setAttribute('aria-pressed', String(on)); };
 
     const speed = parseFloat(byId('pvc-hdr-speed-badge')?.textContent) || 1;
-    const volume = parseInt(byId('pvc-hdr-volume-badge')?.textContent, 10);
+    const volume = parseInt((byId('pvc-hdr-volume-badge')?.textContent || '').replace(/[^\d-]/g, ''), 10);
     toolbarState.speed = speed; if (Number.isFinite(volume)) toolbarState.volume = volume;
     shown('pvc-tb-speed-val', formatToolbarRate(speed)); shown('pvc-tb-speed-badge', formatToolbarRate(speed)); slider('pvc-tb-speed-slider', speed);
-    shown('pvc-tb-volume-val', `${toolbarState.volume}%`); slider('pvc-tb-volume-slider', toolbarState.volume);
+    shown('pvc-tb-volume-val', uiPercent(toolbarState.volume)); slider('pvc-tb-volume-slider', toolbarState.volume);
     const volumeSlider = byId('pvc-tb-volume-slider');
     updateVolumeSliderVisualGain(volumeSlider, toolbarState.volume); // Thumb colour classes for boosted volume.
     paintToolbarRange(volumeSlider, toolbarState.volume / 300, toolbarState.volume > 200 ? 'var(--pvc-danger)' : toolbarState.volume > 100 ? 'var(--pvc-warning)' : 'var(--pvc-accent-ink)');
@@ -7004,7 +7008,7 @@
     const appearance = subtitleAppearance;
     pressed(byId('pvc-tb-sub-white'), appearance.color !== 'yellow'); pressed(byId('pvc-tb-sub-yellow'), appearance.color === 'yellow');
     for (const [key, unit, min, max] of [['fontSize', 'px', 12, 48], ['bottom', '%', 0, 40], ['background', '%', 0, 100]]) {
-      slider(`pvc-tb-sub-${key}`, appearance[key]); shown(`pvc-tb-sub-${key}-value`, `${appearance[key]}${unit}`);
+      slider(`pvc-tb-sub-${key}`, appearance[key]); shown(`pvc-tb-sub-${key}-value`, unit === '%' ? uiPercent(appearance[key]) : `${appearance[key]}${unit}`);
       paintToolbarRange(byId(`pvc-tb-sub-${key}`), (appearance[key] - min) / (max - min), 'var(--pvc-accent-ink)');
     }
 
@@ -7013,7 +7017,7 @@
     toolbar.querySelectorAll('[data-pvc-lang]').forEach(button => pressed(button, button.getAttribute('data-pvc-lang') === uiLanguage));
     const filters = videoFilterState;
     for (const [key, , , min, max] of TOOLBAR_FILTERS) {
-      slider(`pvc-tb-filter-${key}`, filters[key]); shown(`pvc-tb-filter-${key}-value`, `${filters[key]}%`);
+      slider(`pvc-tb-filter-${key}`, filters[key]); shown(`pvc-tb-filter-${key}-value`, uiPercent(filters[key]));
       paintToolbarRange(byId(`pvc-tb-filter-${key}`), (filters[key] - min) / (max - min), 'var(--pvc-accent-ink)');
     }
     for (const [id, on] of [['pvc-tb-night', filters.nightShield], ['pvc-tb-invert', filters.invert]]) {
@@ -7328,7 +7332,7 @@
           <span style="font-size: 10.5px; color: var(--pvc-muted, #a2b6c0);">Adaptör:</span>
           <span id="pvc-active-adapter-badge" style="font-size: 10.5px; font-weight: 700; color: var(--pvc-accent-ink, #92bfd5); background: color-mix(in srgb, var(--pvc-accent) 12%, transparent); padding: 1px 5px; border-radius: 4px; border: 1px solid color-mix(in srgb, var(--pvc-accent) 30%, transparent);">Otomatik</span>
         </div>
-        <button id="pvc-change-adapter-btn" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.15); color: var(--pvc-muted, #a2b6c0); font-size: 10px; padding: 2px 6px; border-radius: 4px; cursor: pointer;" title="Adaptör Listesini Aç ve Değiştir">${uiLabel('chevron', 'Değiştir')}</button>
+        <button id="pvc-change-adapter-btn" style="background: color-mix(in srgb, var(--pvc-text) 6%, transparent); border: 1px solid color-mix(in srgb, var(--pvc-text) 18%, transparent); color: var(--pvc-muted, #a2b6c0); font-size: 10px; padding: 2px 6px; border-radius: 4px; cursor: pointer;" title="Adaptör Listesini Aç ve Değiştir">${uiLabel('chevron', 'Değiştir')}</button>
       </div>
 
       <label class="pvc-video-target-row"><span>Video hedefi</span><select id="pvc-video-target" aria-label="Video hedefi"><option value="auto">Otomatik seçim</option></select></label>
@@ -7353,7 +7357,7 @@
         <div style="font-size: 10px; color: var(--pvc-muted, #a2b6c0); margin-bottom: 6px;">Sayfadaki video henüz başlamadı veya farklı bir çerçeve içinde.</div>
         <div style="display: flex; gap: 6px;">
           <button id="pvc-rescan-btn" style="flex: 1; padding: 3px; background: var(--pvc-elevated, #1b2a33); color: var(--pvc-text, #edf2f3); border: none; border-radius: 4px; font-size: 10px; font-weight: 600; cursor: pointer;">${uiLabel('refresh', 'Yeniden Tara')}</button>
-          <button id="pvc-quick-report-btn" style="flex: 1; padding: 3px; background: rgba(255, 255, 255, 0.08); color: var(--pvc-text, #edf2f3); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 4px; font-size: 10px; cursor: pointer;">${uiLabel('report', 'Teşhis Raporu')}</button>
+          <button id="pvc-quick-report-btn" style="flex: 1; padding: 3px; background: color-mix(in srgb, var(--pvc-text) 8%, transparent); color: var(--pvc-text, #edf2f3); border: 1px solid color-mix(in srgb, var(--pvc-text) 20%, transparent); border-radius: 4px; font-size: 10px; cursor: pointer;">${uiLabel('report', 'Teşhis Raporu')}</button>
         </div>
       </div>
 
@@ -7396,7 +7400,7 @@
           </div>
           <div style="display: flex; gap: 4px; align-items: center;">
             <span id="pvc-hdr-audio-badge" class="pvc-val-badge" style="color: var(--pvc-accent-ink, #92bfd5); background: color-mix(in srgb, var(--pvc-accent) 12%, transparent); border-color: color-mix(in srgb, var(--pvc-accent) 30%, transparent);">STEREO</span>
-            <span id="pvc-hdr-volume-badge" class="pvc-val-badge">100%</span>
+            <span id="pvc-hdr-volume-badge" class="pvc-val-badge">%100</span>
           </div>
         </div>
         <div id="pvc-content-audio" class="pvc-section-content">
@@ -7514,8 +7518,8 @@
           <details class="pvc-sub-appearance">
             <summary>Altyazı görünümü</summary>
             <label>Yazı boyutu <output id="pvc-sub-fontSize-value">20px</output><input id="pvc-sub-fontSize" type="range" min="12" max="48" value="20" class="pvc-range-slider" /></label>
-            <label>Alt kenardan uzaklık <output id="pvc-sub-bottom-value">8%</output><input id="pvc-sub-bottom" type="range" min="0" max="40" value="8" class="pvc-range-slider" /></label>
-            <label>Arka plan opaklığı <output id="pvc-sub-background-value">82%</output><input id="pvc-sub-background" type="range" min="0" max="100" value="82" class="pvc-range-slider" /></label>
+            <label>Alt kenardan uzaklık <output id="pvc-sub-bottom-value">%8</output><input id="pvc-sub-bottom" type="range" min="0" max="40" value="8" class="pvc-range-slider" /></label>
+            <label>Arka plan opaklığı <output id="pvc-sub-background-value">%82</output><input id="pvc-sub-background" type="range" min="0" max="100" value="82" class="pvc-range-slider" /></label>
             <label>Yazı rengi <select id="pvc-sub-color"><option value="white">Beyaz</option><option value="yellow">Sarı</option></select></label>
             <button id="pvc-sub-appearance-reset" class="pvc-action-btn">${uiLabel('reset', 'Görünümü sıfırla')}</button>
             <p class="pvc-settings-note">Yazı boyutu katmanda uygulanır; yerel tam ekran/PiP yazısını tarayıcı yönetir.</p>
