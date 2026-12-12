@@ -1,5 +1,5 @@
 /**
- * injected.js - FilmDeck by NOk v0.8.4.1 (Main World Engine)
+ * injected.js - FilmDeck by NOk v0.8.5 (Main World Engine)
  * Geliştirici: NOkrep
  * Repo: https://github.com/NOkrep/NOk-video-controller
  * 
@@ -17,7 +17,7 @@
  */
 
 (() => {
-  const EXTENSION_VERSION = '0.8.4.1';
+  const EXTENSION_VERSION = '0.8.5';
   const NOK_LOGO_URL = document.currentScript?.dataset?.logoUrl || window.__NOK_VIDEO_CONTROLLER_ASSETS__?.logoUrl || '';
   const FILMDECK_LOGO_URL = document.currentScript?.dataset?.productLogoUrl || window.__NOK_VIDEO_CONTROLLER_ASSETS__?.productLogoUrl || '';
   delete window.__NOK_VIDEO_CONTROLLER_ASSETS__;
@@ -413,6 +413,7 @@
     'Kayma {0}': 'Offset {0}',
     'Zamanla kayma': 'Drift over time',
     'Ses parçası': 'Audio track',
+    'Ses kanalı': 'Audio channel',
     'Videonun kendi altyazısı': "The video's own subtitles",
     'Videonun altyazısı': 'Video subtitles',
     'Kapalı': 'Off',
@@ -756,7 +757,8 @@
 
   // Adapted from the user-selected MIT components; see THIRD_PARTY_NOTICES.md.
   function decorateUiComponents(root) {
-    for (const button of root.querySelectorAll?.('.pvc-action-btn, .pvc-chip-btn, .pvc-modal-btn-secondary, .pvc-modal-btn-primary') || []) {
+    // Panel buttons use the toolbar's flat look (design unification, 12 Dec 2026); only dialog buttons keep the raised style.
+    for (const button of root.querySelectorAll?.('.pvc-modal-btn-secondary, .pvc-modal-btn-primary') || []) {
       button.classList.add('pvc-raised-button');
     }
     const feedback = root.querySelector?.('#pvc-user-feedback-input');
@@ -1635,7 +1637,9 @@
     text('pvc-sub-offset-badge', subtitleOffsetText(state.subtitleOffset, false));
     updateSubtitleDriftControls(); updateMediaTrackControls();
     setUiText(document.getElementById('pvc-sub-toggle-btn'), state.subtitleEnabled ? 'Altyazı: Açık' : 'Altyazı: Gizli', state.subtitleEnabled ? 'eye' : 'eyeOff');
-    document.getElementById('pvc-sub-toggle-btn')?.classList.toggle('pvc-active', state.subtitleEnabled);
+    // Easy-read on/off buttons are switch rows: the class drives the look, aria-checked tells screen readers.
+    const subToggle = document.getElementById('pvc-sub-toggle-btn');
+    subToggle?.classList.toggle('pvc-active', !!state.subtitleEnabled); subToggle?.setAttribute('aria-checked', String(!!state.subtitleEnabled));
     text('pvc-sub-status-text', state.subtitleLoaded ? 'Altyazı yüklü (oynatıcı çerçevesinde).' : 'Yüklü altyazı yok (Sıfır Depolama RAM Modu)');
     updateSubtitleExplanation(null);
     const drmBadge = document.getElementById('pvc-drm-status-badge'); if (drmBadge) drmBadge.style.display = state.drm ? 'block' : 'none';
@@ -1723,7 +1727,7 @@
     setUiText(document.getElementById('pvc-hdr-volume-badge'), `%${currentAudioVolumePercent}`);
     syncAudioModeUi(currentAudioMode); setHudCollapsed(hudCollapsed);
     const toggle = document.getElementById('pvc-sub-toggle-btn');
-    setUiText(toggle, subtitleOverlayEnabled ? 'Altyazı: Açık' : 'Altyazı: Gizli', subtitleOverlayEnabled ? 'eye' : 'eyeOff'); toggle?.classList.toggle('pvc-active', subtitleOverlayEnabled);
+    setUiText(toggle, subtitleOverlayEnabled ? 'Altyazı: Açık' : 'Altyazı: Gizli', subtitleOverlayEnabled ? 'eye' : 'eyeOff'); toggle?.classList.toggle('pvc-active', subtitleOverlayEnabled); toggle?.setAttribute('aria-checked', String(subtitleOverlayEnabled));
     if (customSubtitleCues.length) setUiText(document.getElementById('pvc-sub-status-text'), `Altyazı Yüklendi: ${customSubtitleCues.length} satır`);
     setUiText(document.getElementById('pvc-sub-offset-badge'), subtitleOffsetText(subtitleOffsetMs, false));
     updateSubtitleDriftControls();
@@ -4391,8 +4395,9 @@
     if (bVal) setUiText(bVal, `%${videoFilterState.brightness}`);
     if (cVal) setUiText(cVal, `%${videoFilterState.contrast}`);
     if (sVal) setUiText(sVal, `%${videoFilterState.saturate}`);
-    if (nightBtn) nightBtn.classList.toggle('pvc-active', videoFilterState.nightShield);
-    if (invertBtn) invertBtn.classList.toggle('pvc-active', videoFilterState.invert);
+    // Switch rows: the class drives the look, aria-checked tells screen readers.
+    nightBtn?.classList.toggle('pvc-active', videoFilterState.nightShield); nightBtn?.setAttribute('aria-checked', String(videoFilterState.nightShield));
+    invertBtn?.classList.toggle('pvc-active', videoFilterState.invert); invertBtn?.setAttribute('aria-checked', String(videoFilterState.invert));
 
     if (hdrBadge) {
       const isCustom = videoFilterState.brightness !== 100 || videoFilterState.contrast !== 100 || videoFilterState.saturate !== 100 || videoFilterState.nightShield || videoFilterState.invert;
@@ -5154,7 +5159,7 @@
 
     slider.style.setProperty(
       'background',
-      `linear-gradient(90deg, ${activeColor} 0%, ${activeColor} ${ratio}%, var(--pvc-elevated, #1b2a33) ${ratio}%, var(--pvc-elevated, #1b2a33) 100%)`,
+      `linear-gradient(90deg, ${activeColor} 0%, ${activeColor} ${ratio}%, color-mix(in srgb, var(--pvc-text) 18%, transparent) ${ratio}%, color-mix(in srgb, var(--pvc-text) 18%, transparent) 100%)`,
       'important'
     );
   }
@@ -6817,6 +6822,22 @@
     const percent = Math.round(Math.max(0, Math.min(1, ratio)) * 1000) / 10;
     slider.style.setProperty('background', `linear-gradient(90deg, ${color} 0%, ${color} ${percent}%, color-mix(in srgb, var(--pvc-text) 18%, transparent) ${percent}%, color-mix(in srgb, var(--pvc-text) 18%, transparent) 100%)`, 'important');
   }
+  // Easy-read sliders show their filled part like the toolbar's; the volume slider paints its own gain colours.
+  // Painting writes the style attribute, which the panel observer sees, so an unchanged ratio is not painted again.
+  const easyReadRangeRatio = new WeakMap();
+  let easyReadRangeFrame = 0;
+  function scheduleEasyReadRangePaint() {
+    if (easyReadRangeFrame) return;
+    easyReadRangeFrame = requestAnimationFrame(() => {
+      easyReadRangeFrame = 0;
+      for (const slider of document.querySelectorAll('#pvc-controller-popup .pvc-range-slider:not(#pvc-volume-slider)')) {
+        const min = Number(slider.min) || 0, max = Number(slider.max) || 100;
+        const ratio = (Number(slider.value) - min) / ((max - min) || 1);
+        if (easyReadRangeRatio.get(slider) === ratio) continue;
+        easyReadRangeRatio.set(slider, ratio); paintToolbarRange(slider, ratio, 'var(--pvc-accent-ink)');
+      }
+    });
+  }
   // Our own list in place of a native <select> (B3 popover style). Items: { value, label, color?, base? } or
   // { header }. Built from DOM nodes only, so pages with Trusted Types accept it.
   function fillToolbarList(list, items) {
@@ -7264,8 +7285,10 @@
 
     new MutationObserver(records => {
       if (records.every(record => toolbar.contains(record.target))) return;
-      scheduleToolbarSync();
+      scheduleToolbarSync(); scheduleEasyReadRangePaint();
     }).observe(popup, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'aria-pressed', 'style', 'hidden', 'disabled'] });
+    popup.addEventListener('input', event => { if (event.target?.classList?.contains('pvc-range-slider')) scheduleEasyReadRangePaint(); });
+    scheduleEasyReadRangePaint();
     window.addEventListener('resize', () => applyToolbarLayout());
     localizeUi(toolbar);
     setToolbarGroup(toolbarGroup);
@@ -7320,26 +7343,26 @@
       </div>
 
       <!-- Canlı Render Çözünürlüğü Rozeti -->
-      <div id="pvc-realtime-res-container" style="padding: 7px 12px; background: rgba(0, 0, 0, 0.4); border: 1px solid color-mix(in srgb, var(--pvc-accent) 20%, transparent); display: flex; align-items: center; justify-content: space-between; border-radius: 6px; margin-bottom: 6px;" title="Oynatıcıda o an işlenen video piksel boyutu">
-        <span id="pvc-realtime-res-badge" style="font-size: 11px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, monospace; color: var(--pvc-accent-ink, #92bfd5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px;" aria-live="polite">
+      <div id="pvc-realtime-res-container" class="pvc-info-bar" title="Oynatıcıda o an işlenen video piksel boyutu">
+        <span id="pvc-realtime-res-badge" class="pvc-info-value" aria-live="polite">
           ${uiLabel('video', 'Gerçek: Ölçülüyor...')}
         </span>
-        <button id="pvc-refresh-res-btn" style="background: none; border: none; color: var(--pvc-muted, #a2b6c0); font-size: 12px; cursor: pointer; padding: 2px 4px;" title="Çözünürlük ve Paketleri Yenile">${uiIcon('refresh')}</button>
+        <button id="pvc-refresh-res-btn" class="pvc-mini-btn pvc-mini-icon" title="Çözünürlük ve Paketleri Yenile">${uiIcon('refresh')}</button>
       </div>
 
       <!-- Basamaklı Adaptör Durumu & Manuel Seçici Barı -->
-      <div id="pvc-adapter-bar" style="padding: 5px 10px; background: rgba(27, 42, 51, 0.7); border: 1px solid color-mix(in srgb, var(--pvc-accent) 25%, transparent); border-radius: 6px; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-        <div style="display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-          <span style="font-size: 10.5px; color: var(--pvc-muted, #a2b6c0);">Adaptör:</span>
-          <span id="pvc-active-adapter-badge" style="font-size: 10.5px; font-weight: 700; color: var(--pvc-accent-ink, #92bfd5); background: color-mix(in srgb, var(--pvc-accent) 12%, transparent); padding: 1px 5px; border-radius: 4px; border: 1px solid color-mix(in srgb, var(--pvc-accent) 30%, transparent);">Otomatik</span>
+      <div id="pvc-adapter-bar" class="pvc-info-bar">
+        <div class="pvc-info-group">
+          <span class="pvc-info-label">Adaptör:</span>
+          <span id="pvc-active-adapter-badge" class="pvc-val-badge">Otomatik</span>
         </div>
-        <button id="pvc-change-adapter-btn" style="background: color-mix(in srgb, var(--pvc-text) 6%, transparent); border: 1px solid color-mix(in srgb, var(--pvc-text) 18%, transparent); color: var(--pvc-muted, #a2b6c0); font-size: 10px; padding: 2px 6px; border-radius: 4px; cursor: pointer;" title="Adaptör Listesini Aç ve Değiştir">${uiLabel('chevron', 'Değiştir')}</button>
+        <button id="pvc-change-adapter-btn" class="pvc-mini-btn" title="Adaptör Listesini Aç ve Değiştir">${uiLabel('chevron', 'Değiştir')}</button>
       </div>
 
       <label class="pvc-video-target-row"><span>Video hedefi</span><select id="pvc-video-target" aria-label="Video hedefi"><option value="auto">Otomatik seçim</option></select></label>
 
       <!-- DRM Koruma Rozeti -->
-      <button type="button" id="pvc-drm-status-badge" style="display: none; width: 100%; box-sizing: border-box; text-align: left; font-family: inherit; padding: 5px 10px; background: color-mix(in srgb, var(--pvc-warning) 12%, transparent); border: 1px solid color-mix(in srgb, var(--pvc-warning) 40%, transparent); border-radius: 6px; margin-bottom: 6px; color: var(--pvc-warning, #fbbf24); font-size: 10.5px; font-weight: 600; cursor: pointer;">
+      <button type="button" id="pvc-drm-status-badge" class="pvc-alert pvc-alert-warning" style="display: none;">
         <span>${uiLabel('shield', 'DRM Korumalı Akış (Güvenli Mod)')}</span>
       </button>
 
@@ -7353,12 +7376,12 @@
       </div>
 
       <!-- Video Bulunamadı Uyarısı -->
-      <div id="pvc-no-video-alert" style="display: none; padding: 8px 10px; background: color-mix(in srgb, var(--pvc-danger) 12%, transparent); border: 1px solid color-mix(in srgb, var(--pvc-danger) 35%, transparent); border-radius: 6px; margin-bottom: 8px; font-size: 11px; color: var(--pvc-danger, #fca5a5);">
-        <div style="font-weight: 700; margin-bottom: 2px;">${uiLabel('warning', 'Aktif Oynatıcı Bekleniyor')}</div>
-        <div style="font-size: 10px; color: var(--pvc-muted, #a2b6c0); margin-bottom: 6px;">Sayfadaki video henüz başlamadı veya farklı bir çerçeve içinde.</div>
-        <div style="display: flex; gap: 6px;">
-          <button id="pvc-rescan-btn" style="flex: 1; padding: 3px; background: var(--pvc-elevated, #1b2a33); color: var(--pvc-text, #edf2f3); border: none; border-radius: 4px; font-size: 10px; font-weight: 600; cursor: pointer;">${uiLabel('refresh', 'Yeniden Tara')}</button>
-          <button id="pvc-quick-report-btn" style="flex: 1; padding: 3px; background: color-mix(in srgb, var(--pvc-text) 8%, transparent); color: var(--pvc-text, #edf2f3); border: 1px solid color-mix(in srgb, var(--pvc-text) 20%, transparent); border-radius: 4px; font-size: 10px; cursor: pointer;">${uiLabel('report', 'Teşhis Raporu')}</button>
+      <div id="pvc-no-video-alert" class="pvc-alert pvc-alert-danger" style="display: none;">
+        <div class="pvc-alert-title">${uiLabel('warning', 'Aktif Oynatıcı Bekleniyor')}</div>
+        <div class="pvc-alert-text">Sayfadaki video henüz başlamadı veya farklı bir çerçeve içinde.</div>
+        <div class="pvc-alert-actions">
+          <button id="pvc-rescan-btn" class="pvc-mini-btn pvc-mini-btn-strong">${uiLabel('refresh', 'Yeniden Tara')}</button>
+          <button id="pvc-quick-report-btn" class="pvc-mini-btn">${uiLabel('report', 'Teşhis Raporu')}</button>
         </div>
       </div>
 
@@ -7400,7 +7423,7 @@
             <span class="pvc-label">${uiLabel('volume', 'Ses Seviyesi & Kanallar')}</span>
           </div>
           <div style="display: flex; gap: 4px; align-items: center;">
-            <span id="pvc-hdr-audio-badge" class="pvc-val-badge" style="color: var(--pvc-accent-ink, #92bfd5); background: color-mix(in srgb, var(--pvc-accent) 12%, transparent); border-color: color-mix(in srgb, var(--pvc-accent) 30%, transparent);">STEREO</span>
+            <span id="pvc-hdr-audio-badge" class="pvc-val-badge">STEREO</span>
             <span id="pvc-hdr-volume-badge" class="pvc-val-badge">%100</span>
           </div>
         </div>
@@ -7417,7 +7440,7 @@
               <button class="pvc-chip-btn pvc-vol-preset-btn" data-vol="200">%200</button>
               <button class="pvc-chip-btn pvc-vol-preset-btn" data-vol="300">%300</button>
             </div>
-            <div style="display: flex; gap: 3px;">
+            <div class="pvc-segment" role="group" aria-label="Ses kanalı">
               <button id="pvc-audio-stereo-btn" class="pvc-audio-mode-btn pvc-audio-active" title="Stereo (M)">${uiLabel('headphones', 'Stereo')}</button>
               <button id="pvc-audio-mono-btn" class="pvc-audio-mode-btn" title="Mono (M)">${uiLabel('monoSource', 'Mono')}</button>
             </div>
@@ -7436,7 +7459,7 @@
           <span id="pvc-quality-count-badge" class="pvc-val-badge">Paketler...</span>
         </div>
         <div id="pvc-content-quality" class="pvc-section-content">
-          <div id="pvc-dynamic-quality-container" style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px;"></div>
+          <div id="pvc-dynamic-quality-container" class="pvc-quality-chips"></div>
           <p id="pvc-quality-status" class="pvc-settings-note" aria-live="polite">Kalite isteği yok.</p>
           <button type="button" id="pvc-puhu-retry-source-btn" class="pvc-action-btn" hidden title="Alternatif 1080p kaynağını yeniden dener; gerekirse sayfayı yeniler. Yenileme bellek içi ayarları ve altyazıları sıfırlar.">${uiLabel('refresh', '1080p kaynağını yeniden dene')}</button>
         </div>
@@ -7467,11 +7490,9 @@
             <input type="range" id="pvc-filter-saturate" aria-label="Doygunluk" min="0" max="200" step="10" value="100" class="pvc-range-slider" title="Doygunluk (%0-%200) • Çift tıkla sıfırla" />
             <span id="pvc-val-saturate" class="pvc-slider-bound">%100</span>
           </div>
-          <div class="pvc-btn-grid-3">
-            <button id="pvc-btn-night-shield" class="pvc-action-btn" title="Mavi ışığı azaltan sıcak Gece Kalkanı">${uiLabel('moon', 'Gece Modu')}</button>
-            <button id="pvc-btn-invert-color" class="pvc-action-btn" title="Renkleri ters çevir">${uiLabel('contrast', 'Ters Renk')}</button>
-            <button id="pvc-btn-reset-filters" class="pvc-action-btn" title="Tüm filtreleri sıfırla">${uiLabel('reset', 'Sıfırla')}</button>
-          </div>
+          <button id="pvc-btn-night-shield" class="pvc-switch-btn" role="switch" aria-checked="false" title="Mavi ışığı azaltan sıcak Gece Kalkanı">${uiLabel('moon', 'Gece Modu')}</button>
+          <button id="pvc-btn-invert-color" class="pvc-switch-btn" role="switch" aria-checked="false" title="Renkleri ters çevir">${uiLabel('contrast', 'Ters Renk')}</button>
+          <button id="pvc-btn-reset-filters" class="pvc-action-btn pvc-full-btn" title="Tüm filtreleri sıfırla">${uiLabel('reset', 'Sıfırla')}</button>
         </div>
       </div>
 
@@ -7486,12 +7507,10 @@
         </div>
         <div id="pvc-content-subtitles" class="pvc-section-content">
           <input type="file" id="pvc-sub-file-input" accept=".srt,.vtt" style="display: none !important;" />
-          <div class="pvc-btn-grid-2" style="margin-bottom: 6px;">
-            <button id="pvc-sub-load-btn" class="pvc-action-btn" title="RAM üzerinden .srt veya .vtt dosyası yükle">${uiLabel('folder', '.SRT / .VTT Yükle')}</button>
-            <button id="pvc-sub-toggle-btn" class="pvc-action-btn pvc-active" title="Altyazı katmanını göster/gizle">${uiLabel('eye', 'Altyazı: Açık')}</button>
-          </div>
+          <button id="pvc-sub-load-btn" class="pvc-action-btn pvc-full-btn" title="RAM üzerinden .srt veya .vtt dosyası yükle">${uiLabel('folder', '.SRT / .VTT Yükle')}</button>
+          <button id="pvc-sub-toggle-btn" class="pvc-switch-btn pvc-active" role="switch" aria-checked="true" title="Altyazı katmanını göster/gizle">${uiLabel('eye', 'Altyazı: Açık')}</button>
           <label id="pvc-sub-tracks-row" class="pvc-video-target-row pvc-media-track-row" hidden><span>Videonun kendi altyazısı</span><select id="pvc-sub-tracks-select" aria-label="Videonun kendi altyazısı"></select></label>
-          <div id="pvc-sub-status-text" style="font-size: 10px; color: var(--pvc-muted, #a2b6c0); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+          <div id="pvc-sub-status-text" class="pvc-status-line">
             Yüklü altyazı yok (Sıfır Depolama RAM Modu)
           </div>
           <p id="pvc-sub-why" class="pvc-settings-note" hidden></p>
@@ -7842,7 +7861,7 @@
     subToggleBtn.onclick = (e) => {
       e.stopPropagation();
       subtitleOverlayEnabled = !subtitleOverlayEnabled;
-      subToggleBtn.classList.toggle('pvc-active', subtitleOverlayEnabled);
+      subToggleBtn.classList.toggle('pvc-active', subtitleOverlayEnabled); subToggleBtn.setAttribute('aria-checked', String(subtitleOverlayEnabled));
       setUiText(subToggleBtn, subtitleOverlayEnabled ? 'Altyazı: Açık' : 'Altyazı: Gizli', subtitleOverlayEnabled ? 'eye' : 'eyeOff');
       if (remotePresentation) { remoteControl('subtitle-visible', subtitleOverlayEnabled); return; }
       const { video } = findVideoAndPlayer();

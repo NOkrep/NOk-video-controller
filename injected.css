@@ -1,5 +1,5 @@
 /**
- * injected.css - FilmDeck by NOk v0.8.4.1
+ * injected.css - FilmDeck by NOk v0.8.5
  * Gezdirilebilir (Draggable), Mıknatıslı Kenar Hizalamalı, Tam Ekran Uyumlu & 2-Kademeli Akıllı Saydam HUD
  * Geliştirici: NOkrep
  */
@@ -1472,10 +1472,98 @@
 #pvc-controller-popup.pvc-a11y-reduce-motion .pvc-tooltip { transition: none !important; transform: none !important; }
 #pvc-controller-popup:is(.pvc-a11y-scale-125, .pvc-a11y-scale-150):not(.pvc-layout-toolbar) .pvc-tooltip { font-size: 14px !important; max-width: min(320px, calc(100vw - 16px)) !important; }
 #pvc-controller-popup.pvc-a11y-reduce-motion .pvc-loading-grid { display: none !important; }
-#pvc-controller-popup .pvc-val-badge,
-#pvc-controller-popup #pvc-active-adapter-badge { background: var(--pvc-surface) !important; }
+#pvc-controller-popup .pvc-val-badge { background: var(--pvc-surface) !important; }
 #pvc-controller-popup .pvc-audio-mode-btn.pvc-audio-active,
 #pvc-controller-popup .pvc-icon-btn.pvc-btn-active { background: var(--pvc-accent) !important; color: var(--pvc-accent-on) !important; }
+
+/* Easy-read controls in the toolbar's B3 language at Easy-read size (design unification, 12 Dec 2026).
+   One look per kind; the older per-class rules above are overridden here.
+   Option and action buttons: flat pill, fixed 30px, regular weight. Selected: theme accent fill (as .pvc-tb-opt.pvc-tb-on). */
+#pvc-controller-popup :is(.pvc-chip-btn, .pvc-action-btn, .pvc-quality-chip-btn, .pvc-footer-btn) {
+  min-height: 30px !important; padding: 5px 9px !important; border: 0 !important; border-radius: 15px !important;
+  background: color-mix(in srgb, var(--pvc-text) 7%, transparent) !important; color: var(--pvc-text) !important;
+  font-size: 12px !important; font-weight: 500 !important; line-height: 18px !important; box-shadow: none !important; transform: none !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important;
+  transition: background-color 150ms ease-out, color 150ms ease-out !important;
+}
+#pvc-controller-popup :is(.pvc-chip-btn, .pvc-action-btn, .pvc-quality-chip-btn, .pvc-footer-btn):hover { background: color-mix(in srgb, var(--pvc-text) 13%, transparent) !important; color: var(--pvc-text) !important; }
+#pvc-controller-popup :is(.pvc-chip-btn, .pvc-action-btn, .pvc-quality-chip-btn):is(.pvc-chip-active, .pvc-active),
+#pvc-controller-popup :is(.pvc-chip-btn, .pvc-action-btn, .pvc-quality-chip-btn):is(.pvc-chip-active, .pvc-active):hover { background: var(--pvc-accent) !important; color: var(--pvc-accent-on) !important; }
+/* Quality: a requested but not yet confirmed level gets the warning ring (as .pvc-tb-opt.pvc-tb-pending). */
+#pvc-controller-popup .pvc-quality-chip-btn { flex: 0 1 auto !important; }
+#pvc-controller-popup .pvc-quality-chip-btn.pvc-requested { box-shadow: inset 0 0 0 1px var(--pvc-warning) !important; }
+/* Footer: neutral like the other buttons; each keeps its colour only in the icon. */
+#pvc-controller-popup .pvc-btn-emerald .pvc-ui-icon { color: var(--pvc-success) !important; }
+#pvc-controller-popup .pvc-btn-sky .pvc-ui-icon { color: var(--pvc-accent-ink) !important; }
+#pvc-controller-popup .pvc-btn-amber .pvc-ui-icon { color: var(--pvc-warning) !important; }
+/* Stereo / Mono: two-choice segment (as .pvc-tb-segment). */
+#pvc-controller-popup .pvc-segment { display: inline-flex !important; gap: 2px !important; padding: 2px !important; border-radius: 10px !important; box-shadow: inset 0 0 0 1px var(--pvc-border) !important; }
+#pvc-controller-popup .pvc-segment .pvc-audio-mode-btn { min-height: 26px !important; gap: 5px !important; padding: 3px 10px !important; border: 0 !important; border-radius: 8px !important; background: transparent !important; color: var(--pvc-muted) !important; font-size: 12px !important; font-weight: 650 !important; }
+#pvc-controller-popup .pvc-segment .pvc-audio-mode-btn:hover { color: var(--pvc-text) !important; }
+#pvc-controller-popup .pvc-segment .pvc-audio-mode-btn.pvc-audio-active { background: var(--pvc-accent) !important; color: var(--pvc-accent-on) !important; }
+/* Small action button beside a value or inside an alert (as .pvc-tb-mini / .pvc-tb-mini-strong). */
+#pvc-controller-popup .pvc-mini-btn { display: inline-flex !important; align-items: center !important; gap: 4px !important; flex: 0 0 auto !important; padding: 4px 9px !important; border: 0 !important; border-radius: 8px !important;
+  background: color-mix(in srgb, var(--pvc-text) 8%, transparent) !important; color: var(--pvc-text) !important; font-size: 11.5px !important; font-weight: 500 !important; line-height: 16px !important; cursor: pointer !important; transition: background-color 150ms ease-out !important; }
+#pvc-controller-popup .pvc-mini-btn:hover { background: color-mix(in srgb, var(--pvc-text) 14%, transparent) !important; }
+#pvc-controller-popup .pvc-mini-btn.pvc-mini-icon { padding: 4px !important; }
+#pvc-controller-popup .pvc-mini-btn:not(.pvc-mini-icon) .pvc-ui-icon { width: 14px !important; height: 14px !important; flex: 0 0 14px !important; }
+/* The adapter name is long ("GenericAdapter (Tier 3)"): a compact badge and button keep it whole in the 388px panel. */
+#pvc-controller-popup #pvc-active-adapter-badge { padding: 1px 5px !important; font-size: 10.5px !important; font-weight: 600 !important; }
+#pvc-controller-popup #pvc-adapter-bar .pvc-mini-btn { padding: 4px 7px !important; }
+#pvc-controller-popup .pvc-mini-btn-strong { background: color-mix(in srgb, var(--pvc-text) 18%, transparent) !important; font-weight: 650 !important; }
+#pvc-controller-popup .pvc-alert-actions { display: flex !important; gap: 6px !important; }
+#pvc-controller-popup .pvc-alert-actions .pvc-mini-btn { flex: 1 1 0 !important; justify-content: center !important; }
+/* Header icons: same round shape as the toolbar icons. The Apply button matches its 28px input. */
+#pvc-controller-popup .pvc-icon-btn { border-radius: 15px !important; }
+#pvc-controller-popup .pvc-sub-field-row .pvc-action-btn { min-height: 28px !important; height: 28px !important; border-radius: 14px !important; }
+#pvc-controller-popup .pvc-full-btn { width: 100% !important; margin: 4px 0 6px !important; }
+/* One drop-down look for every Easy-read list (the toolbar uses its own lists, not <select>). */
+#pvc-controller-popup :is(select, #pvc-language-select, #pvc-theme-select, #pvc-video-target, #pvc-audio-tracks-select, #pvc-sub-tracks-select, #pvc-sub-color) {
+  min-height: 30px !important; height: 30px !important; padding: 0 6px 0 9px !important; border: 1px solid var(--pvc-border) !important; border-radius: 8px !important;
+  background: var(--pvc-surface) !important; color: var(--pvc-text) !important; font: 500 12px/1.4 system-ui, sans-serif !important; color-scheme: var(--pvc-scheme) !important; cursor: pointer !important;
+}
+/* Switch: the toolbar's filled switch at Easy-read size. Off: neutral track; on: accent track with the knob on the right. */
+#pvc-controller-popup .pvc-switch { flex: 0 0 40px !important; width: 40px !important; height: 22px !important; }
+#pvc-controller-popup .pvc-switch input[type="checkbox"] { width: 40px !important; height: 22px !important; }
+#pvc-controller-popup .pvc-switch-track { border: 0 !important; border-radius: 11px !important; background: color-mix(in srgb, var(--pvc-text) 22%, transparent) !important; transition: background-color 150ms ease-out !important; }
+#pvc-controller-popup .pvc-switch-track::before { width: 16px !important; height: 16px !important; left: 3px !important; top: 3px !important; background: var(--pvc-text) !important; transition: transform 150ms ease-out !important; }
+#pvc-controller-popup .pvc-switch input:checked + .pvc-switch-track { background: var(--pvc-accent) !important; }
+#pvc-controller-popup .pvc-switch input:checked + .pvc-switch-track::before { transform: translateX(18px) !important; background: var(--pvc-accent-on) !important; }
+/* On/off buttons (night mode, invert, subtitles) as switch rows like the Accessibility list; the switch is drawn by ::after. */
+#pvc-controller-popup .pvc-switch-btn {
+  display: flex !important; align-items: center !important; gap: 8px !important; width: 100% !important; min-height: 32px !important; margin: 2px 0 !important; padding: 0 2px 0 4px !important;
+  border: 0 !important; border-radius: 8px !important; background: transparent !important; color: var(--pvc-text) !important; box-shadow: none !important; transform: none !important;
+  font: 400 13px/1.5 system-ui, sans-serif !important; text-align: left !important; cursor: pointer !important;
+}
+#pvc-controller-popup .pvc-switch-btn:hover { background: color-mix(in srgb, var(--pvc-text) 6%, transparent) !important; }
+#pvc-controller-popup .pvc-switch-btn:focus-visible { outline: 2px solid var(--pvc-accent-ink) !important; outline-offset: 2px !important; }
+#pvc-controller-popup .pvc-switch-btn::after {
+  content: "" !important; flex: 0 0 40px !important; width: 40px !important; height: 22px !important; margin-left: auto !important; border-radius: 11px !important;
+  background: radial-gradient(circle at 11px 50%, var(--pvc-text) 8px, transparent 8.5px), color-mix(in srgb, var(--pvc-text) 22%, transparent) !important;
+}
+#pvc-controller-popup .pvc-switch-btn.pvc-active::after { background: radial-gradient(circle at 29px 50%, var(--pvc-accent-on) 8px, transparent 8.5px), var(--pvc-accent) !important; }
+/* Sliders: the toolbar's plain knob and a filled part on every slider (painted by scheduleEasyReadRangePaint / the volume gain colours). */
+#pvc-controller-popup .pvc-range-slider { height: 6px !important; border-radius: 3px !important; background: color-mix(in srgb, var(--pvc-text) 18%, transparent) !important; }
+#pvc-controller-popup .pvc-range-slider::-webkit-slider-thumb { width: 16px !important; height: 16px !important; border: 0 !important; background: var(--pvc-text) !important; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45) !important; }
+#pvc-controller-popup .pvc-range-slider::-moz-range-thumb { width: 16px !important; height: 16px !important; border: 0 !important; background: var(--pvc-text) !important; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45) !important; }
+#pvc-controller-popup .pvc-sub-appearance input[type="range"] { width: 100% !important; }
+/* Value badges: one look. The adapter and channel badges use the class instead of repeating it inline. */
+#pvc-controller-popup .pvc-val-badge { padding: 2px 7px !important; border: 1px solid color-mix(in srgb, var(--pvc-accent) 30%, transparent) !important; border-radius: 6px !important; color: var(--pvc-accent-ink) !important; font-size: 11px !important; font-weight: 650 !important; white-space: nowrap !important; }
+/* Information bars (playing size, adapter) and alerts, formerly inline styles. */
+#pvc-controller-popup .pvc-info-bar { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 6px !important; margin-bottom: 6px !important; padding: 5px 6px 5px 12px !important; border: 1px solid var(--pvc-border) !important; border-radius: 8px !important; background: var(--pvc-elevated) !important; }
+#pvc-controller-popup .pvc-info-value { min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; color: var(--pvc-accent-ink) !important; font: 600 11px/1.5 ui-monospace, SFMono-Regular, monospace !important; }
+#pvc-controller-popup .pvc-info-group { display: flex !important; align-items: center !important; gap: 6px !important; min-width: 0 !important; overflow: hidden !important; white-space: nowrap !important; }
+#pvc-controller-popup .pvc-info-label { color: var(--pvc-muted) !important; font-size: 11px !important; }
+#pvc-controller-popup .pvc-alert { width: 100% !important; margin-bottom: 8px !important; padding: 8px 10px !important; border-radius: 8px !important; font: 400 11px/1.45 system-ui, sans-serif !important; text-align: left !important; }
+#pvc-controller-popup .pvc-alert-warning { border: 1px solid color-mix(in srgb, var(--pvc-warning) 40%, transparent) !important; background: color-mix(in srgb, var(--pvc-warning) 12%, transparent) !important; color: var(--pvc-warning) !important; }
+#pvc-controller-popup .pvc-alert-danger { border: 1px solid color-mix(in srgb, var(--pvc-danger) 35%, transparent) !important; background: color-mix(in srgb, var(--pvc-danger) 12%, transparent) !important; color: var(--pvc-danger) !important; }
+#pvc-controller-popup button.pvc-alert { font-weight: 600 !important; cursor: pointer !important; }
+#pvc-controller-popup .pvc-alert-title { margin-bottom: 2px !important; font-weight: 700 !important; }
+#pvc-controller-popup .pvc-alert-text { margin-bottom: 6px !important; color: var(--pvc-muted) !important; font-size: 10.5px !important; }
+#pvc-controller-popup .pvc-quality-chips { display: flex !important; flex-wrap: wrap !important; gap: 4px !important; margin-top: 4px !important; }
+/* Subtitle status line: the script colours it for success and errors, so its colour is not !important. */
+#pvc-controller-popup .pvc-status-line { margin-bottom: 6px !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; font-size: 11px !important; color: var(--pvc-muted); }
+#pvc-controller-popup.pvc-a11y-reduce-motion :is(.pvc-chip-btn, .pvc-action-btn, .pvc-quality-chip-btn, .pvc-footer-btn, .pvc-mini-btn) { transition: none !important; }
 
 /* Compact toolbar (preview, TOOLBAR_REDESIGN.md). Every colour comes from the active theme's --pvc-* palette.
    The toolbar lives inside the panel root; in its layout the root becomes a transparent frame. */

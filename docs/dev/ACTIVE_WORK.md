@@ -4,7 +4,7 @@
 
 5 Kasım 2026. Ayrıntılı envanter PROJECT_HANDOFF.md §6-8, aşağıdakiler en yeni kayıtlardır. Daha eski kayıtlar değişmeden [WORK_HISTORY.md](../history/WORK_HISTORY.md) içindedir.
 
-- **Sürüm:** Kaynak sürümü **v0.8.4.1**; `main` #132 (`58fa018`), `v0.8.3.4-pre_release` yayında (`2efadc1`). N-039 işleri Codex'te; PR ve merge kullanıcıda. Sürüm `node scripts/set-version.cjs <sürüm>` ile değiştirilir; araç bu satırı günceller. Geçici düzen `0.milestone.düzeltme.küçük`: üçüncü bölüm sınırsız, dördüncü en fazla 9; kesin karar (B5) bekliyor.
+- **Sürüm:** Kaynak sürümü **v0.8.5**; `main` #132 (`58fa018`), `v0.8.3.4-pre_release` yayında (`2efadc1`). N-039 işleri Codex'te; PR ve merge kullanıcıda. Sürüm `node scripts/set-version.cjs <sürüm>` ile değiştirilir; araç bu satırı günceller. Geçici düzen `0.milestone.düzeltme.küçük`: üçüncü bölüm sınırsız, dördüncü en fazla 9; kesin karar (B5) bekliyor.
 - **Yerel kapsamı biten:** I-08, I-12, D-01 (dar hedef), D-02, D-04, D-08 (rapor kapsamı), D-09 (tooltip), D-10, D-11, I-11.
 - **Seçildi (21 Kasım, N-039):** I-10 + I-09 gerçek site regresyonu, I-03 Kick (reklam görülürse I-04), I-05 kalite envanteri, D-06 gerçek parça seçimi ve Firefox test güvenilirliği. Codex yürüttü, Claude inceledi. 23 Kasım'dan beri Codex'in kullanım hakkı olmadığı için kullanıcı kararıyla Claude yürütüyor. B6-C bu beş işin dışında.
 - **I-13:** tamamlandı ve Claude incelemesinden geçti.
@@ -20,6 +20,35 @@
 - **19 Kasım — v0.8.3:** kullanıcı uzaktayken Claude'un seçtiği beş hedef (aşağıda): D-06 ses ve altyazı parçaları, araç çubuğunun kaydırma çubuğu kayması, Firefox `hud-continuity` incelemesi, beceri onayları (kullanıcı onayı bekliyor).
 - **9 Aralık — v0.8.4:** iki düzenin tasarım denetiminde bulunan dört görünür hata düzeltildi (aşağıda). Ortak tasarım dilini birleştirme işi (denetimin 2. ve 3. bölümü) kullanıcı kararı bekliyor.
 - **12 Aralık — v0.8.4.1:** araç çubuğu açıldıktan hemen sonra 67 px daralıyordu; Firefox `media-tracks` hatasının kök nedeni buydu (aşağıda).
+- **12 Aralık — v0.8.5:** Kolay okunur panel araç çubuğunun tasarım dilini (B3) aldı; denetim planının 2–4. adımları (aşağıda). Görsel kabul kullanıcıda.
+
+## Kolay okunur panelin araç çubuğu diline geçmesi (tasarım birleştirme) — 12 Aralık 2026
+
+Kullanıcı: "Şimdi tasarım birleştirme işine geçelim" (9 Aralık denetim planının 2–4. adımı; 1. adım v0.8.4).
+
+- **İlke:** Doğru biçim araç çubuğunun tasarımı. Kolay okunur panelde yalnız boyutlar büyük. Sınıf adları, kimlikler ve durum sınıfları (`pvc-active`, `pvc-chip-active`, `pvc-audio-active`, `pvc-requested`) değişmedi, böylece davranış ve testler aynı kaldı. Yeni kurallar `injected.css` içinde araç çubuğu bölümünden hemen önceki tek blokta; eski sınıf kurallarını eziyor.
+- **Düğmeler:**
+  - Seçenek ve eylem düğmeleri (`pvc-chip-btn`, `pvc-action-btn`) ile kalite çipi ve alt bilgi düğmeleri artık tek görünümde: düz hap, sabit 30 px, köşe 15, yazı 12 px / 500.
+  - Seçili durum tek: tema rengiyle dolgu. Kalitenin sabit `#60a5fa` mavisi ve parıltısı kalktı. İstenen ama doğrulanmamış kalite, araç çubuğu gibi sarı ince halkayla gösteriliyor.
+  - Kabartmalı Uiverse stili (`pvc-raised-button`) artık yalnız pencere düğmelerinde.
+  - Alt bilgi düğmeleri nötr zeminde; renk yalnız simgede.
+- **Seçiciler ve küçük düğmeler:**
+  - Stereo / Mono iki seçenekli segmente geçti (`pvc-segment`, `role=group`, "Ses kanalı" / "Audio channel").
+  - Yenile, Değiştir, Yeniden Tara ve Teşhis Raporu ortak küçük düğme kullanıyor (`pvc-mini-btn`; ana eylem `pvc-mini-btn-strong`).
+  - Başlık simgeleri yuvarlak. Uygula düğmesi girişle aynı 28 px.
+- **Liste ve anahtar:**
+  - Bütün açılır listeler tek görünümde: 30 px, köşe 8, tema yüzeyi.
+  - Anahtar araç çubuğunun dolgulu anahtarı oldu (40×22; açıkken tema rengi).
+  - Gece Modu, Ters Renk ve Altyazı açık/kapalı artık Erişilebilirlik listesindeki gibi anahtarlı satır. Bunlar `role=switch` ve `aria-checked` taşıyan düğmeler; durumla birlikte güncelleniyor.
+- **Kaydırıcı:** Bütün kaydırıcılar dolgu gösteriyor (`scheduleEasyReadRangePaint`, ses kaydırıcısı kendi kazanç renkleriyle). Düğme araç çubuğundaki gibi düz (16 px). Altyazı görünümü kaydırıcıları tam genişlik.
+- **Satır içi stiller sınıfa taşındı:** oynatılan boyut ve adaptör çubukları (`pvc-info-bar`), uyarılar (`pvc-alert-*`), adaptör ve kanal rozetleri (`pvc-val-badge`, tek görünüm, kalınlık 650), kalite listesi, altyazı durum satırı. JS'in açıp kapattığı `display` satır içinde kaldı. Altyazı durum satırının rengini betik değiştirdiği için o renk `!important` değil.
+- **Bilinen bir ayar:** Büyüyen rozet ve düğmeyle adaptör adı ("GenericAdapter (Tier 3)") 388 px panelde kesilmişti; rozet 10,5 px yapıldı ve ölçümde tam göründü.
+- **Kanıt:** Kurulu eklentiyle başsız Edge'de iki düzen koyu ve açık temada yeniden ölçüldü ve ekran görüntüsü alındı (Oynatıcı, Altyazılar, Ayarlar, uyarılar, küçük panel). `npm run check` 315/315.
+- **Kontroller:** Edge 152 ve Firefox 162.0'da 10 tarayıcı testi geçti (20/20): `toolbar`, `hud-state`, `media-tracks`, `subtitle`, `dialog-keyboard`, `tooltip`, `volume-mirror`, `frame-loss`, `report`, `quality-mapping`.
+- **Şimdilik değil:**
+  - Ayarlardaki "Klavye kısayolları" satırı hâlâ yuvarlak simge düğmesi. Anahtara geçebilir ama başlıktaki aynı düğmeyle eşlenmesi gerekiyor.
+  - Hata penceresinin kabartmalı düğmeleri ve araç çubuğundaki radyo düğmeli dil listesi (denetim §3) bu işe girmedi.
+  - Kanal anahtarının görünümü ve tema paletleri kullanıcının önceki kararları; dokunulmadı.
 
 ## Araç çubuğunun açılışta daralması ve Firefox `media-tracks` — 12 Aralık 2026
 
