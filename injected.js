@@ -1,5 +1,5 @@
 /**
- * injected.js - FilmDeck by NOk v0.8.4 (Main World Engine)
+ * injected.js - FilmDeck by NOk v0.8.4.1 (Main World Engine)
  * Geliştirici: NOkrep
  * Repo: https://github.com/NOkrep/NOk-video-controller
  * 
@@ -17,7 +17,7 @@
  */
 
 (() => {
-  const EXTENSION_VERSION = '0.8.4';
+  const EXTENSION_VERSION = '0.8.4.1';
   const NOK_LOGO_URL = document.currentScript?.dataset?.logoUrl || window.__NOK_VIDEO_CONTROLLER_ASSETS__?.logoUrl || '';
   const FILMDECK_LOGO_URL = document.currentScript?.dataset?.productLogoUrl || window.__NOK_VIDEO_CONTROLLER_ASSETS__?.productLogoUrl || '';
   delete window.__NOK_VIDEO_CONTROLLER_ASSETS__;
@@ -7083,7 +7083,8 @@
     if (/^(chrome|moz)-extension:\/\//.test(FILMDECK_LOGO_URL)) {
       const logo = document.createElement('img');
       logo.className = 'pvc-product-logo'; logo.alt = ''; logo.draggable = false;
-      logo.addEventListener('load', () => { brand.classList.add('pvc-tb-logo-ready'); });
+      // The logo box has a fixed size and the text hides at once, so the bar keeps its width when the image arrives.
+      brand.classList.add('pvc-tb-logo-ready');
       logo.addEventListener('error', () => { logo.remove(); brand.classList.remove('pvc-tb-logo-ready'); });
       logo.src = FILMDECK_LOGO_URL;
       brand.insertBefore(logo, byId('pvc-tb-brand-text'));

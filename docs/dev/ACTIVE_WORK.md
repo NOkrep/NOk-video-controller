@@ -4,7 +4,7 @@
 
 5 Kasım 2026. Ayrıntılı envanter PROJECT_HANDOFF.md §6-8, aşağıdakiler en yeni kayıtlardır. Daha eski kayıtlar değişmeden [WORK_HISTORY.md](../history/WORK_HISTORY.md) içindedir.
 
-- **Sürüm:** Kaynak sürümü **v0.8.4**; `main` #132 (`58fa018`), `v0.8.3.4-pre_release` yayında (`2efadc1`). N-039 işleri Codex'te; PR ve merge kullanıcıda. Sürüm `node scripts/set-version.cjs <sürüm>` ile değiştirilir; araç bu satırı günceller. Geçici düzen `0.milestone.düzeltme.küçük`: üçüncü bölüm sınırsız, dördüncü en fazla 9; kesin karar (B5) bekliyor.
+- **Sürüm:** Kaynak sürümü **v0.8.4.1**; `main` #132 (`58fa018`), `v0.8.3.4-pre_release` yayında (`2efadc1`). N-039 işleri Codex'te; PR ve merge kullanıcıda. Sürüm `node scripts/set-version.cjs <sürüm>` ile değiştirilir; araç bu satırı günceller. Geçici düzen `0.milestone.düzeltme.küçük`: üçüncü bölüm sınırsız, dördüncü en fazla 9; kesin karar (B5) bekliyor.
 - **Yerel kapsamı biten:** I-08, I-12, D-01 (dar hedef), D-02, D-04, D-08 (rapor kapsamı), D-09 (tooltip), D-10, D-11, I-11.
 - **Seçildi (21 Kasım, N-039):** I-10 + I-09 gerçek site regresyonu, I-03 Kick (reklam görülürse I-04), I-05 kalite envanteri, D-06 gerçek parça seçimi ve Firefox test güvenilirliği. Codex yürüttü, Claude inceledi. 23 Kasım'dan beri Codex'in kullanım hakkı olmadığı için kullanıcı kararıyla Claude yürütüyor. B6-C bu beş işin dışında.
 - **I-13:** tamamlandı ve Claude incelemesinden geçti.
@@ -19,6 +19,24 @@
 - **17 Kasım — v0.8.2:** büyük kayma için kaymayı elle yazma ve "Şu an bu satır" (aşağıda).
 - **19 Kasım — v0.8.3:** kullanıcı uzaktayken Claude'un seçtiği beş hedef (aşağıda): D-06 ses ve altyazı parçaları, araç çubuğunun kaydırma çubuğu kayması, Firefox `hud-continuity` incelemesi, beceri onayları (kullanıcı onayı bekliyor).
 - **9 Aralık — v0.8.4:** iki düzenin tasarım denetiminde bulunan dört görünür hata düzeltildi (aşağıda). Ortak tasarım dilini birleştirme işi (denetimin 2. ve 3. bölümü) kullanıcı kararı bekliyor.
+- **12 Aralık — v0.8.4.1:** araç çubuğu açıldıktan hemen sonra 67 px daralıyordu; Firefox `media-tracks` hatasının kök nedeni buydu (aşağıda).
+
+## Araç çubuğunun açılışta daralması ve Firefox `media-tracks` — 12 Aralık 2026
+
+Kullanıcı: "Evet, araştır" (v0.8.4 sonunda açık kalan Firefox `media-tracks` hatası).
+
+- **Kök neden (kanıt):** Marka alanındaki logo resminin genişliği `auto` idi. Metin ("FilmDeck") yalnız resmin `load` olayında gizleniyordu. Resim boyutunu bildirip `load` gelmeden önceki kısa arada alanda logo ile metin birlikte duruyordu (143 px). `load` gelince metin gizlendi (76 px) ve bütün çubuk 67 px sola kaydı. Panel konumu geniş hâle göre sağ kenara sıkıştırıldığı için (`left` 572 → 542 px) kayma bazen iki adımda oldu. Sayfa içi kayıt (her karede düğme konumları ve `pointerdown` hedefi) başarısız koşuyu yakaladı. Test ses düğmesini 20. ms'de ölçmüştü (979–1035, orta 1007). Çubuk 53. ms'de yerine oturdu ve ses düğmesi 912–969'a kaydı. 166. ms'deki tıklama x=1007'de yan düğmeye, kaliteye düştü. Başarılı koşularda ölçüm kayma bittikten sonra yapılmıştı. Kullanıcı da panel açılırken kısa bir zıplama görüyordu.
+- **Düzeltme:** Araç çubuğu logosu sabit 60×20 px kutuda (2172×724 resim, 20 px yükseklik, `object-fit: contain`). Metin, logo eklenir eklenmez gizlenir; resim yüklenemezse eskisi gibi logo kalkar ve metin döner. Klasik başlık zaten sabit kutu (118×32) kullanıyordu; dokunulmadı.
+- **Test (önce kırmızı):** `toolbar-browser.cjs` açılıştan hemen sonra logoyu resmi olmayan bir kopyasıyla değiştirip marka genişliğinin aynı kaldığını ve metnin gizli olduğunu denetler. Eski kodla Edge'de `sameWidth: false` ile düştü, düzeltmeyle geçti.
+- **Kontroller:** `npm run check` 315/315. Firefox 162.0 (bu arada 161.0.1'den güncellendi) `media-tracks` sonuçları:
+
+  | Kod | Sonuç |
+  |---|---|
+  | Düzeltmeli | 12/12 geçti |
+  | Düzeltmesiz | 6 koşuda 1 kez aynı zaman aşımı |
+
+  Firefox 162.0: `toolbar`, `hud-state`, `volume-mirror` geçti. Edge 152: `media-tracks`, `toolbar`, `hud-state`, `volume-mirror` geçti.
+- **Açık değil, not:** Firefox sürücüsünün `pointerClick`'i konumu ölçtükten sonra 100 ms'lik hareketle tıklar; ölçüm ile tıklama arasında düzen değişirse yine yanlış yere basabilir. Bu düzeltme o pencereyi açan ürün kaymasını kaldırdı; sürücü değiştirilmedi.
 
 ## İki düzen tasarım denetimi ve dört hata — 9 Aralık 2026
 
@@ -31,10 +49,8 @@ Kullanıcı: iki düzende düğme, giriş, kaydırıcı gibi bütün yapıların
 - **Hata 4:** Yüzdeler dilden bağımsızdı: panel İngilizcede "%100", araç çubuğu Türkçede "100%" gösteriyordu. Kaynak metin Türkçe biçimde (`%100`) yazılır; `uiText` İngilizcede baştaki `%sayı`yı `sayı%` yapar; yerelleştirilmeyen değerler `uiPercent` ile yazılır. Araç çubuğu ses değerini rozetten okurken `%` işaretini atar.
 - **Testler:** `localization.test.cjs` yüzde biçimini ve panel kaynağında İngilizce biçimli yüzde kalmadığını denetler. `media-tracks-browser.cjs` Kolay okunur panelde parça yokken ses satırının `display: none` olduğunu denetler. Düzeltme öncesi ölçüm aynı satırı `grid` buldu.
 - **Kontroller:** `npm run check` 315/315. Kurulu eklentiyle Edge 152: `media-tracks` (yeni denetim dahil), `toolbar`, `hud-state`, `volume-mirror` geçti. Firefox 161.0.1: `toolbar`, `hud-state`, `volume-mirror` geçti. Düzeltme sonrası aynı ölçüm: iki parça satırı `display: none`, açık temada Mono ve Değiştir görünür, İngilizce yüzdeler "0%".
-- **Açık — Firefox `media-tracks` (bu işten önce de vardı):** 59. satırda "the volume popover shows the audio tracks" zaman aşımı. Hls.js iki ses parçasını bildiriyor (54. satır geçiyor), ama araç çubuğunun ses parçası kartı açılmıyor. Değişiklikler geri alınıp (`git stash`) aynı test çalıştırıldığında da aynı hata alındı; 23 Kasım'da Firefox 160.0.1 ile geçiyordu.
-  - **Denenen ve neden olmadı:** Yalnız tekrar çalıştırma. İki kez de aynı yerde düştü, yani rastlantısal değil.
-  - **Açık varsayım:** Firefox 161 güncellemesi Hls.js parçalarının sayfa motoruna ulaşma yolunu (`currentMediaTracks`) etkiliyor. Dayanak: kod değişmeden test sonucu değişti, Edge'de aynı test geçiyor. Doğrulanmadı.
-  - **Sıradaki ilk adım:** `node tests/media-tracks-browser.cjs --engine=firefox` testinde 59. satırdan önce sayfada `currentMediaTracks()` çıktısını ve `#pvc-tb-audiotracks-list` içeriğini yazdırmak.
+- **Kapandı 12 Aralık (v0.8.4.1) — Firefox `media-tracks` (bu işten önce de vardı):** 59. satırda "the volume popover shows the audio tracks" zaman aşımı. Hls.js iki ses parçasını bildiriyor (54. satır geçiyor), ama araç çubuğunun ses parçası kartı açılmıyor. Değişiklikler geri alınıp (`git stash`) aynı test çalıştırıldığında da aynı hata alındı; 23 Kasım'da Firefox 160.0.1 ile geçiyordu. Kök neden ve düzeltme aşağıdaki bölümde.
+  - **Denenen ve neden olmadı:** Önce yalnız tekrar çalıştırıldı; iki kez aynı yerde düştü. Bu, hatanın her zaman olduğu sanısını doğurdu, ama sonradan aralıklı olduğu görüldü. İlk varsayım "Firefox 161, Hls.js parçalarının `currentMediaTracks` yoluyla motora ulaşmasını bozuyor" idi. Yanlış çıktı: tıklamadan sonra beklenince Firefox'ta da ses popoveri açık, kart görünür, liste Türkçe (seçili) ve English.
 
 ## N-039 · 5. Firefox `hud-continuity` kök nedeni ve sürücü çıktısı — 23 Kasım 2026
 

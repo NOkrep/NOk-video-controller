@@ -41,6 +41,12 @@ try{
 
   // The toolbar is the default layout (user decision, 14 Nov); the classic panel is Easy-read.
   await until(driver,page,()=>document.getElementById('pvc-controller-popup').classList.contains('pvc-layout-toolbar'),'toolbar by default');
+  // The name has its final width before the logo image loads, so the bar does not slide under the pointer just after it opens.
+  // A copy of the logo without an image stands in for one still loading.
+  assert.deepEqual(await driver.evaluate(page,()=>{const brand=document.getElementById('pvc-tb-brand'),logo=brand.querySelector('.pvc-product-logo');if(!logo)return 'no logo';
+    const loaded=brand.getBoundingClientRect().width,probe=logo.cloneNode(false);probe.removeAttribute('src');logo.replaceWith(probe);
+    const loading=brand.getBoundingClientRect().width,text=getComputedStyle(document.getElementById('pvc-tb-brand-text')).display;probe.replaceWith(logo);
+    return{sameWidth:Math.abs(loaded-loading)<0.5,text};}),{sameWidth:true,text:'none'},'the name keeps its width while the logo loads');
   assert.equal(await driver.evaluate(page,visible,'pvc-tb-mode'),true,'the toolbar is shown');
   assert.equal(await driver.evaluate(page,visible,'pvc-drag-header'),false,'the classic header is hidden');
   assert.equal(await driver.evaluate(page,()=>document.getElementById('pvc-tb-mode-label').textContent),'Player');
